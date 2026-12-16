@@ -108,6 +108,13 @@ input.txt:focus{outline:2px solid var(--teal)}
 .hut-stack .hs-cost{font-size:clamp(13px,3.2cqw,19px);font-weight:900;line-height:1.25;white-space:nowrap}
 .hut-stack .hs-lab{font-size:clamp(8.5px,1.9cqw,11.5px);font-weight:800;line-height:1.2;white-space:nowrap}
 .hut-stack.down{background:linear-gradient(180deg,#8a6a44,#6f5230);color:#ffe9bd}
+button.hut-stack{font-family:inherit}
+.hut-stack.empty{background:rgba(58,42,22,.28);border-style:dashed;border-color:rgba(255,248,231,.75);box-shadow:none;color:#fff8e7;opacity:.85}
+.hut-stack.pickable{cursor:pointer}
+.hut-stack.pickable:hover{filter:brightness(1.08)}
+.hut-stack.sel{border-color:#fff;box-shadow:0 0 0 4px rgba(255,201,77,.9),3px 3px 0 #b98a4e,6px 6px 0 #966f3a}
+.hut-stack:disabled{cursor:default;opacity:1}
+.hut-stack.empty:disabled{opacity:.85}
 .forest-title{text-align:center;font-weight:900;color:#5b3a12;font-size:14.5px;margin-top:6px}
 .tile{width:var(--ftile);height:var(--ftile);flex:none;border-radius:50%;border:3px solid #14532d;font-weight:900;font-size:clamp(10px,2.1cqw,13px);padding:2px;color:#eaffef;background:radial-gradient(circle at 35% 30%,#5cb874,#1f6b35 72%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.28),0 4px 10px rgba(70,45,15,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;position:relative;z-index:6}
 .tile .ti{font-size:clamp(18px,4.2cqw,28px);display:block;line-height:1.1}
@@ -223,8 +230,11 @@ function makeForest(){
 function makeHuts(){
  var huts=[];
  for(var i=0;i<RES.length;i++)for(var j=i;j<RES.length;j++)huts.push([RES[i].id,RES[j].id]);
- return shuffle(huts); /* 15 片：5 種同種＋10 種兩種組合（網頁版生成） */
+ huts=shuffle(huts); /* 15 片：5 種同種＋10 種兩種組合（網頁版生成） */
+ return [huts.slice(0,5),huts.slice(5,10),huts.slice(10,15)]; /* 三個區域，每區疊 5 片 */
 }
+function hutTops(stacks){return stacks.map(function(st){return st.length?st[0]:null;});}
+function hutTotal(stacks){return stacks.reduce(function(a,st){return a+st.length;},0);}
 function destFor(pos,tile){
  if(tile.kind==="dice")return (pos+tile.n)%SPACES.length;
  for(var step=1;step<=SPACES.length;step++){
@@ -266,7 +276,7 @@ function autoPayment(p,cost){
 /* ===== 狀態 ===== */
 var C={screen:"home",name:"",home:{pc:4,diff:"medium"},isHost:false,mySeat:-1,code:"",solo:false,
  room:null,view:null,error:"",busy:false,peer:null,conn:null,modal:null,
- selSwap:[],selPay:[],tradeGive:"",tradeGet:"",phaseKey:""};
+ selSwap:[],selPay:[],selHut:-1,tradeGive:"",tradeGet:"",phaseKey:""};
 var H=null,conns={},botTimer=null,countTimer=null;
 function makeCode(){var s="ABCDEFGHJKMNPQRSTUVWXYZ23456789",o="";for(var i=0;i<5;i++)o+=s[Math.floor(Math.random()*s.length)];return o;}
 function newHost(code,settings,solo){return {code:code,settings:settings,solo:!!solo,started:false,countdown:0,seats:[],G:null};}
@@ -317,10 +327,9 @@ function startGame(){
  var pc=H.settings.pc,per=pc===2?3:4;
  var piles=emptyRes(),trade=emptyRes();
  RES.forEach(function(r){trade[r.id]=1;piles[r.id]=per-1;});
- var huts=makeHuts();
  H.G={phase:"flip",turn:Math.floor(Math.random()*pc),turnCount:1,
   piles:piles,trade:trade,dogSupply:2,forest:makeForest(),
-  hutDeck:huts.slice(1),hut:huts[0],flipped:-1,dest:-1,winner:-1,log:[],lastMsg:"",
+  hutStacks:makeHuts(),flipped:-1,dest:-1,winner:-1,log:[],lastMsg:"",
   players:H.seats.map(function(){return {pos:7, /* 建築格 */res:emptyRes(),dogs:0,huts:0};}),
   botMem:H.seats.map(function(){return {};})};
  H.started=true;
@@ -420,17 +429,22 @@ function afterBuildPhase(seat){
  G.phase="swap";
  logMsg("森林標記全部蓋回。"+H.seats[seat].name+" 可以交換其中 2 張的位置（公開交換），或不交換。");
 }
-function doBuild(seat,pay){
+function doBuild(seat,pay,stackIdx){
  var G=H.G,p=G.players[seat];
- if(!G||G.phase!=="build"||seat!==G.turn||!G.hut)return false;
- if(!validPayment(p,G.hut,pay))return false;
+ if(!G||G.phase!=="build"||seat!==G.turn)return false;
+ if(stackIdx==null||stackIdx<0||stackIdx>=G.hutStacks.length)return false;
+ var cost=G.hutStacks[stackIdx][0];
+ if(!cost||!validPayment(p,cost,pay))return false;
  pay.forEach(function(tok){
   if(tok==="dog"){p.dogs--;G.dogSupply++;}
   else{p.res[tok]--;G.piles[tok]++;}
  });
  p.huts++;
- logMsg(H.seats[seat].name+" 蓋好第 "+p.huts+" 間小屋 🛖！");
- G.hut=G.hutDeck.length?G.hutDeck.shift():null;
+ G.hutStacks[stackIdx].shift(); /* 買走最上面那塊，露出該區下一塊 */
+ var next=G.hutStacks[stackIdx][0];
+ logMsg(H.seats[seat].name+" 從第 "+(stackIdx+1)+" 區蓋好第 "+p.huts+" 間小屋 🛖！"
+  +(next?"該區露出下一間（成本 "+next.map(function(c){return resById(c).icon+resById(c).name;}).join("＋")+"，剩 "+G.hutStacks[stackIdx].length+" 片）。"
+        :"第 "+(stackIdx+1)+" 區 5 片買完了，該區變空。"));
  if(p.huts>=3){G.winner=seat;G.phase="gameEnd";logMsg(H.seats[seat].name+" 先蓋好 3 間小屋，獲勝！🎉");return true;}
  afterBuildPhase(seat);return true;
 }
@@ -467,9 +481,26 @@ function missingRes(p,cost){
  var need=emptyRes();if(cost)cost.forEach(function(c){need[c]++;});
  return RES.filter(function(r){return p.res[r.id]<need[r.id];}).map(function(r){return r.id;});
 }
+function bestHutIdx(p){
+ var tops=hutTops(H.G.hutStacks),best=-1,bestMiss=99;
+ tops.forEach(function(cost,i){
+  if(!cost)return;
+  var m=Math.max(0,missingRes(p,cost).length-p.dogs);
+  if(m<bestMiss){bestMiss=m;best=i;}
+ });
+ return best;
+}
+function missingAny(p){
+ var seen={},out=[];
+ hutTops(H.G.hutStacks).forEach(function(cost){
+  if(!cost)return;
+  missingRes(p,cost).forEach(function(id){if(!seen[id]){seen[id]=1;out.push(id);}});
+ });
+ return out;
+}
 function spaceScore(seat,dest){
- var G=H.G,p=G.players[seat],sp=SPACES[dest],miss=missingRes(p,G.hut);
- if(sp.kind==="build")return canPay(p,G.hut||[])?100:6;
+ var G=H.G,p=G.players[seat],sp=SPACES[dest],miss=missingAny(p);
+ if(sp.kind==="build")return hutTops(G.hutStacks).some(function(c){return c&&canPay(p,c);})?100:6;
  if(sp.kind==="dog")return p.dogs>=2?4:38;
  if(sp.kind==="trade"){
   var surplus=RES.some(function(r){return p.res[r.id]>0&&miss.indexOf(r.id)<0;});
@@ -503,12 +534,14 @@ function botFlipChoice(seat){
  return best;
 }
 function botTradeStep(seat){
- var G=H.G,p=G.players[seat],miss=missingRes(p,G.hut);
+ var G=H.G,p=G.players[seat],bi=bestHutIdx(p);
+ if(bi<0)return false;
+ var cost=G.hutStacks[bi][0],miss=missingRes(p,cost);
  for(var i=0;i<miss.length;i++){
   if(G.trade[miss[i]]<=0)continue;
   var give=null;
   RES.forEach(function(r){
-   var need=G.hut?G.hut.filter(function(c){return c===r.id;}).length:0;
+   var need=cost.filter(function(c){return c===r.id;}).length;
    if(p.res[r.id]>need&&miss.indexOf(r.id)<0)give=r.id;
   });
   if(give)return doTrade(seat,give,miss[i]);
@@ -531,7 +564,13 @@ function doBotStep(seat){
   return target>=0?doSteal(seat,target):false;
  }
  if(G.phase==="build"){
-  if(G.hut&&canPay(p,G.hut))return doBuild(seat,autoPayment(p,G.hut));
+  var choice=-1,choiceDogs=99;
+  hutTops(G.hutStacks).forEach(function(cost,i){
+   if(!cost||!canPay(p,cost))return;
+   var dogs=autoPayment(p,cost).filter(function(t){return t==="dog";}).length;
+   if(dogs<choiceDogs){choiceDogs=dogs;choice=i;}
+  });
+  if(choice>=0)return doBuild(seat,autoPayment(p,G.hutStacks[choice][0]),choice);
   return doSkipBuild(seat);
  }
  if(G.phase==="swap"){
@@ -570,7 +609,7 @@ function scheduleBot(){
 function viewFor(seat){
  var G=H.G;
  return {settings:H.settings,phase:G.phase,turn:G.turn,turnCount:G.turnCount,me:seat,
-  piles:G.piles,trade:G.trade,dogSupply:G.dogSupply,hut:G.hut,hutLeft:G.hutDeck.length+(G.hut?1:0),
+  piles:G.piles,trade:G.trade,dogSupply:G.dogSupply,hutStacks:G.hutStacks.map(function(st){return {top:st.length?st[0]:null,left:st.length};}),hutLeft:hutTotal(G.hutStacks),
   flipped:G.flipped,dest:G.dest,winner:G.winner,lastMsg:G.lastMsg,log:G.log.slice(0,30),
   forest:G.forest.map(function(t){return t.up?{up:true,kind:t.kind,n:t.n,res:t.res}:{up:false};}),
   players:H.seats.map(function(s,i){return {name:s.name,isBot:s.isBot,connected:s.connected,control:s.control,
@@ -596,7 +635,7 @@ function hostHandle(seat,d){
  else if(d.t==="chooseDest")ok=doChooseDest(seat,d.dest);
  else if(d.t==="trade")ok=doTrade(seat,d.give,d.get);
  else if(d.t==="steal")ok=doSteal(seat,d.target);
- else if(d.t==="build")ok=doBuild(seat,d.pay);
+ else if(d.t==="build")ok=doBuild(seat,d.pay,d.stack);
  else if(d.t==="skipBuild")ok=doSkipBuild(seat);
  else if(d.t==="swap")ok=doSwap(seat,d.a,d.b);
  else if(d.t==="done")ok=doDone(seat);
@@ -616,7 +655,7 @@ function cleanupPeer(){try{if(C.peer)C.peer.destroy();}catch(e){}C.peer=null;C.c
 function leaveToHome(msg){
  clearTimeout(botTimer);stopCountdown();cleanupPeer();
  H=null;C.screen="home";C.room=null;C.view=null;C.isHost=false;C.mySeat=-1;C.solo=false;
- C.modal=null;C.busy=false;C.error=msg||"";C.selSwap=[];C.selPay=[];
+ C.modal=null;C.busy=false;C.error=msg||"";C.selSwap=[];C.selPay=[];C.selHut=-1;
  render();
 }
 function myName(){
@@ -783,12 +822,17 @@ function uiPayTok(tok){
  C.selPay.push(tok);render();
 }
 function uiPayClear(){C.selPay=[];render();}
+function uiSelHut(i){
+ if(!myTurn()||C.view.phase!=="build")return;
+ if(!C.view.hutStacks[i]||!C.view.hutStacks[i].top)return;
+ C.selHut=i;C.selPay=[];render();
+}
 function uiBuild(){
- var pay=C.selPay.slice();C.selPay=[];
- sendAction({t:"build",pay:pay});
+ var pay=C.selPay.slice(),stack=C.selHut;C.selPay=[];
+ sendAction({t:"build",pay:pay,stack:stack});
  if(!C.isHost)render();
 }
-function uiSkipBuild(){C.selPay=[];sendAction({t:"skipBuild"});}
+function uiSkipBuild(){C.selPay=[];C.selHut=-1;sendAction({t:"skipBuild"});}
 function uiSwapSel(i){
  var k=C.selSwap.indexOf(i);
  if(k>=0)C.selSwap.splice(k,1);
@@ -820,10 +864,10 @@ function rulesHtml(){
  return '<div class="card rules"><h2>遊戲規則</h2><ul>'
  +'<li>2～4 人。五種資源：🫐漿果、🐟魚、🏺陶罐、➹箭頭、🦣象牙（3～4 人每種 4 個、2 人每種 3 個）。交易站先各放 1 個，其餘放在對應採集格。</li>'
  +'<li>版圖是橫式板圖，行動圓圈照箭頭順序移動：狗狗（左中）→象牙沼澤（左上）→漿果森林（上中偏左）→陶罐黏土坑（上中偏右）→箭頭工匠（右上）→魚河邊（右中）→交易站（右下）→建築格（正中央）→回到狗狗。14 張森林標記是綠色圓板塊，面朝下圍在版圖外圍（上邊 4 個、下邊 4 個、左邊 3 個、右邊 3 個）：骰面 1～6 各 1、貨物 5 種各 1、交易 1、狗狗 1、建築 1。</li>'
- +'<li>小屋共 15 片洗勻疊好，翻開 1 片，每間成本 2 個資源（網頁版以五種資源的兩兩組合生成）。狗狗標記共 2 隻。</li>'
+ +'<li>小屋共 15 片，分三個區域（版圖左下三疊）每區疊 5 片，每疊最上面一塊翻開顯示成本，所以隨時有三間可選（某區買完就空了）。每間成本 2 個資源（網頁版以五種資源的兩兩組合生成）。狗狗標記共 2 隻。</li>'
  +'<li>回合：①翻開 1 張森林標記（保持面朝上，大家一起記位置）②移動：骰面就前進該點數格；貨物／交易／建築就移到下一個同符號格；狗狗可移到任意格。③執行停留格行動。</li>'
  +'<li>採集格：拿 1 個對應資源（沒有就拿不到）。交易站：任意次數 1 換 1 交換（交易站保持 5 個）。狗狗格：拿 1 隻狗狗；供應沒了就從任一其他玩家搶 1 隻。</li>'
- +'<li>建築格：可付成本蓋小屋（付的資源回採集格，狗狗可抵任一資源、用後歸還），再翻下一片小屋；也可以不蓋。停在建築格的回合結束時（無論有沒有蓋），所有翻開的森林標記全部蓋回，該玩家可公開交換其中 2 張的位置，或不交換。</li>'
+ +'<li>建築格：從三疊翻開的小屋中選一間付成本蓋（付的資源回採集格，狗狗可抵任一資源、用後歸還）；買走一塊就露出該疊下一塊，某區 5 片買完該區就空了、不補；也可以不蓋。停在建築格的回合結束時（無論有沒有蓋），所有翻開的森林標記全部蓋回，該玩家可公開交換其中 2 張的位置，或不交換。</li>'
  +'<li>先蓋好 3 間小屋的人立即獲勝！資源數量公開顯示在營地（兒童版簡化）。</li>'
  +'<li>機器人難度影響記憶力：簡單常忘記標記位置，專家全記得。</li>'
  +'</ul></div>';
@@ -899,7 +943,7 @@ function phaseText(v){
   case "chooseDest":return ["狗狗標記",who+" 可以點版圖任意一格移動過去"];
   case "trade":return ["交易站",who+" 可以任意次數 1 換 1，換完按結束"];
   case "steal":return ["搶狗狗",who+" 從一位玩家那裡搶 1 隻狗狗"];
-  case "build":return ["建築格",who+" 可付 2 個資源蓋小屋（狗狗可抵任一資源），或不蓋"];
+  case "build":return ["建築格",who+" 從三區翻開的小屋選一間，付 2 個資源蓋（狗狗可抵任一資源），或不蓋"];
   case "swap":return ["蓋回標記",who+" 可選 2 張森林標記公開交換位置，或不交換"];
   case "done":return ["回合結束",who+" 按結束回合，換下一位"];
   case "gameEnd":return ["遊戲結束",v.players[v.winner].name+" 先蓋好 3 間小屋獲勝！"];
@@ -909,7 +953,7 @@ function phaseText(v){
 function renderGame(){
  var v=C.view;if(!v)return renderHome();
  var key=v.turn+"|"+v.phase+"|"+v.turnCount+"|"+v.flipped;
- if(C.phaseKey!==key){C.phaseKey=key;C.selSwap=[];C.selPay=[];C.tradeGive="";C.tradeGet="";}
+ if(C.phaseKey!==key){C.phaseKey=key;C.selSwap=[];C.selPay=[];C.selHut=-1;C.tradeGive="";C.tradeGet="";}
  var me=v.players[v.me],mine=myTurn(),pt=phaseText(v);
  var players=v.players.map(function(p,i){
   return '<div class="prow'+(v.turn===i&&v.phase!=="gameEnd"?" turn":"")+'"><div class="top">'
@@ -953,7 +997,7 @@ function renderGame(){
    +'<div class="sp-ico">🐶</div><div class="sp-nm">狗狗</div>';
   }else{
    inner='<div class="sp-ico">🛖</div><div class="sp-nm">建築格</div>'
-   +'<div class="sp-sub">'+(v.hut?v.hut.map(function(c){return resById(c).icon;}).join("＋"):"蓋完了")+'</div>';
+   +'<div class="trade-icons">'+(v.hutLeft?v.hutStacks.map(function(st){return st.top?st.top.map(function(c){return resById(c).icon;}).join(""):"✕";}).join("·"):"蓋完了")+'</div>';
   }
   return '<button class="space'+(v.dest===idx&&v.phase==="move"?" dest":"")+(pick?" pickable":"")+'" style="background:'+sp.bg+';left:'+sp.x+'%;top:'+sp.y+'%" '
   +'aria-label="'+sp.name+'" '+(pick?'onclick="uiChooseDest('+idx+')"':"disabled")+'>'
@@ -962,15 +1006,22 @@ function renderGame(){
  /* 狗格旁 2 個狗標記格（供應剩幾隻就亮幾格） */
  var dogSlots='<div class="dog-slots" aria-label="狗狗供應 '+v.dogSupply+' 隻">'
  +[0,1].map(function(i){return '<div class="dog-slot">'+(v.dogSupply>i?"🐶":"")+'</div>';}).join("")+'</div>';
- /* 左下三疊小屋板塊：第一疊翻開顯示目前成本，另兩疊面朝下（不偷看下一片） */
- var hutStacks='<div class="hut-stacks">'
- +'<div class="hut-stack"><div class="hs-ico">🛖</div>'
- +(v.hut?'<div class="hs-cost" title="成本 '+v.hut.map(function(c){return resById(c).name;}).join("＋")+'">'+v.hut.map(function(c){return resById(c).icon;}).join("＋")+'</div>'
-        :'<div class="hs-cost">蓋完了</div>')
- +'<div class="hs-lab">目前小屋</div></div>'
- +'<div class="hut-stack down"><div class="hs-ico">🛖</div><div class="hs-cost">？</div><div class="hs-lab">小屋堆</div></div>'
- +'<div class="hut-stack down"><div class="hs-ico">🛖</div><div class="hs-cost">剩 '+v.hutLeft+' 片</div><div class="hs-lab">小屋堆</div></div>'
- +'</div>';
+ /* 左下三個區域：每區疊 5 片，最上面翻開顯示成本；買走露出下一塊，買完該區變空 */
+ if(mine&&v.phase==="build"&&(C.selHut<0||!v.hutStacks[C.selHut]||!v.hutStacks[C.selHut].top)){
+  C.selHut=-1;
+  v.hutStacks.forEach(function(st,i){if(st.top&&canPay(me,st.top)&&C.selHut<0)C.selHut=i;});
+  if(C.selHut<0)v.hutStacks.forEach(function(st,i){if(st.top&&C.selHut<0)C.selHut=i;});
+ }
+ var hutStacks='<div class="hut-stacks">'+v.hutStacks.map(function(st,i){
+  var pick=mine&&v.phase==="build"&&!!st.top;
+  if(!st.top)return '<div class="hut-stack empty" aria-label="第 '+(i+1)+' 區小屋已售完"><div class="hs-ico">🛖</div><div class="hs-cost">已售完</div><div class="hs-lab">第 '+(i+1)+' 區 · 空</div></div>';
+  return '<button class="hut-stack'+(pick?" pickable":"")+(mine&&v.phase==="build"&&C.selHut===i?" sel":"")+'" '
+  +'aria-label="第 '+(i+1)+' 區小屋，成本 '+st.top.map(function(c){return resById(c).name;}).join("加")+'，剩 '+st.left+' 片" '
+  +(pick?'onclick="uiSelHut('+i+')"':"disabled")+'>'
+  +'<div class="hs-ico">🛖</div>'
+  +'<div class="hs-cost">'+st.top.map(function(c){return resById(c).icon;}).join("＋")+'</div>'
+  +'<div class="hs-lab">第 '+(i+1)+' 區 · 剩 '+st.left+' 片</div></button>';
+ }).join("")+'</div>';
  var board='<div class="main-board">'+scenery+route+dogSlots+cells+hutStacks+'</div>';
  /* 森林標記圍外圍：上 0-3、右 4-6、下 7-10、左 11-13（照照片 4/3/4/3） */
  function tileHtml(t,i){
@@ -1020,16 +1071,23 @@ function renderGame(){
     return (i!==v.me&&p.dogs>0)?'<button class="act-btn" onclick="uiSteal('+i+')"><span class="act-ico">🐶</span><span>搶 '+esc(p.name)+' 的狗狗<small>他有 🐶×'+p.dogs+' · 🛖×'+p.huts+'</small></span></button>':"";
    }).join("");
  }else if(v.phase==="build"){
-  var payOk=v.hut&&validPayment(me,v.hut,C.selPay);
-  actions='<div class="act-panel"><div class="ap-t">🛖 蓋小屋</div>'
-  +(v.hut?'<div class="note">成本：'+v.hut.map(function(c){var r=resById(c);return r.icon+" "+r.name;}).join(" ＋ ")+'。點選你要付的 2 個（狗狗可抵任一資源）：</div>'
+  var selStack=(C.selHut>=0&&v.hutStacks[C.selHut])?v.hutStacks[C.selHut]:null;
+  var selCost=selStack?selStack.top:null;
+  var payOk=selCost&&validPayment(me,selCost,C.selPay);
+  actions='<div class="act-panel"><div class="ap-t">🛖 蓋小屋（三區選一間）</div>'
+  +'<div class="chip-row">'+v.hutStacks.map(function(st,i){
+     return st.top
+      ?'<button class="chip'+(C.selHut===i?" on":"")+'" onclick="uiSelHut('+i+')">第 '+(i+1)+' 區 '+st.top.map(function(c){return resById(c).icon;}).join("＋")+'<br><small>剩 '+st.left+' 片</small></button>'
+      :'<button class="chip" disabled>第 '+(i+1)+' 區<br><small>已售完</small></button>';
+    }).join("")+'</div>'
+  +(selCost?'<div class="note" style="margin-top:8px">已選第 '+(C.selHut+1)+' 區，成本：'+selCost.map(function(c){var r=resById(c);return r.icon+" "+r.name;}).join(" ＋ ")+'。點選你要付的 2 個（狗狗可抵任一資源）：</div>'
    +'<div class="chip-row" style="margin-top:8px">'
    +RES.map(function(r){return '<button class="chip" '+(me.res[r.id]<=0?"disabled":"")+' onclick="uiPayTok(\''+r.id+'\')">'+r.icon+' '+r.name+'×'+me.res[r.id]+'</button>';}).join("")
    +'<button class="chip" '+(me.dogs<=0?"disabled":"")+' onclick="uiPayTok(\'dog\')">🐶 狗狗×'+me.dogs+'</button></div>'
    +'<div class="note" style="margin-top:8px">已選：'+(C.selPay.length?C.selPay.map(function(t){return t==="dog"?"🐶狗狗":resById(t).icon+resById(t).name;}).join("、"):"（尚未選）")
    +(C.selPay.length?' <button class="chip" onclick="uiPayClear()">清除</button>':"")+'</div>'
-   +(canPay(me,v.hut)?"":'<div class="note">資源不夠蓋這間小屋，可以按不蓋。</div>')
-   :'<div class="note">小屋都蓋完了。</div>')
+   +(canPay(me,selCost)?"":'<div class="note">資源不夠蓋這間，換一區看看，或按不蓋。</div>')
+   :'<div class="note">三區小屋都買完了。</div>')
   +'</div>'
   +'<button class="act-btn main" onclick="uiBuild()" '+(payOk?"":"disabled")+'>付資源，蓋小屋</button>'
   +'<button class="act-btn" onclick="uiSkipBuild()"><span class="act-ico">↷</span><span>不蓋小屋<small>標記照樣全部蓋回</small></span></button>';
@@ -1046,8 +1104,8 @@ function renderGame(){
  }).join("")
  +'<div class="res-big"><div class="ri">🐶</div><div class="rn">狗狗</div><div class="rc">×'+me.dogs+'</div></div>'
  +'<div class="res-big"><div class="ri">🛖</div><div class="rn">已蓋小屋</div><div class="rc">'+me.huts+' / 3</div></div>'
- +'<div class="res-big"><div class="ri">🏗️</div><div class="rn">目前小屋成本</div><div class="rc" style="font-size:17px">'
- +(v.hut?v.hut.map(function(c){return resById(c).icon+resById(c).name;}).join("＋"):"—")+'</div></div>';
+ +'<div class="res-big" style="flex:2 1 180px"><div class="ri">🏗️</div><div class="rn">三區小屋（每區 5 片）</div><div class="rc" style="font-size:15px;line-height:1.6">'
+ +v.hutStacks.map(function(st,i){return "第"+(i+1)+"區 "+(st.top?st.top.map(function(c){return resById(c).icon;}).join("＋")+"（剩"+st.left+"）":"已售完");}).join("<br>")+'</div></div>';
  return '<div class="topbar"><div class="round-badge"><div class="r1">回合</div><div class="r2">'+v.turnCount+'</div></div>'
  +'<div class="phase-bar"><div class="ph">'+pt[0]+'</div><div class="ds">'
  +(C.solo?"快速單人測試":("房間碼 "+esc(C.code)))+' · '+v.players.length+' 人 · 機器人難度：'+diffLabel(v.settings.diff)+' · '+pt[1]+'</div></div></div>'
