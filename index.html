@@ -71,6 +71,7 @@ input.txt:focus{outline:2px solid var(--teal)}
 .score-pill{margin-left:auto;background:#0f2a17;border-radius:999px;padding:5px 12px;font-weight:900;font-size:14px;white-space:nowrap}
 .score-pill small{color:var(--muted);font-weight:500}
 .res-mini{display:inline-flex;align-items:center;gap:2px;margin-right:5px;font-weight:800}
+.res-hidden{display:inline-flex;align-items:center;gap:4px;margin-right:5px;font-weight:800;color:var(--muted);background:rgba(0,0,0,.28);border:1px dashed rgba(255,255,255,.28);border-radius:999px;padding:1px 9px}
 .board-card{background:repeating-linear-gradient(90deg,#dcb984 0 54px,#d3ad72 54px 56px),linear-gradient(180deg,#e3c28d,#cfa873);border:1px solid #8a6535;border-radius:20px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.4);color:#3a2a16}
 .board-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .board-head .bt{font-weight:900;font-size:18px;color:#5b3a12}
@@ -339,11 +340,22 @@ function startGame(){
   players:H.seats.map(function(){return {pos:7, /* 建築格 */res:emptyRes(),dogs:0,huts:0};}),
   botMem:H.seats.map(function(){return {};})};
  H.started=true;
- H.G.lastMsg="遊戲開始，"+H.seats[H.G.turn].name+" 先手。翻一張森林標記，蒐集資源蓋小屋，先蓋 3 間獲勝！";
- H.G.log.unshift(H.G.lastMsg);
+ logMsg("遊戲開始，"+H.seats[H.G.turn].name+" 先手。翻一張森林標記，蒐集資源蓋小屋，先蓋 3 間獲勝！");
  broadcastAll();scheduleBot();
 }
-function logMsg(m){H.G.lastMsg=m;H.G.log.unshift(m);if(H.G.log.length>60)H.G.log.pop();}
+/* 紀錄分公開版與當事人版：別人拿到／交易什麼資源種類不公開，
+   其他人只看到「拿了 1 個資源」，當事人自己才看到種類。 */
+function logMsg(pub,privSeat,privText){
+ var entry={pub:pub};
+ if(privSeat!=null&&privText){entry.seat=privSeat;entry.priv=privText;}
+ H.G.lastEntry=entry;H.G.lastMsg=pub;
+ H.G.log.unshift(entry);if(H.G.log.length>60)H.G.log.pop();
+}
+function logTextFor(entry,seat){
+ if(!entry)return "";
+ if(typeof entry==="string")return entry;
+ return (entry.seat===seat&&entry.priv)?entry.priv:entry.pub;
+}
 function rememberReveal(idx){
  var p=MEM_P[H.settings.diff]||0.55;
  H.seats.forEach(function(s,i){
@@ -384,8 +396,9 @@ function landOn(seat,dest){
  var who=H.seats[seat].name;
  if(sp.kind==="gather"){
   var r=resById(sp.res);
-  if(G.piles[sp.res]>0){G.piles[sp.res]--;p.res[sp.res]++;logMsg(who+" 到「"+sp.name+"」採集到 1 個"+r.name+" "+r.icon+"。");}
-  else logMsg(who+" 到「"+sp.name+"」，但"+r.name+"已經被採完了。");
+  if(G.piles[sp.res]>0){G.piles[sp.res]--;p.res[sp.res]++;
+   logMsg(who+" 採集到 1 個資源。",seat,who+" 到「"+sp.name+"」採集到 1 個"+r.name+" "+r.icon+"。");}
+  else logMsg(who+" 想採集，但那種資源已經被採完了。",seat,who+" 到「"+sp.name+"」，但"+r.name+"已經被採完了。");
   G.phase="done";
  }else if(sp.kind==="trade"){
   G.phase="trade";
@@ -417,7 +430,8 @@ function doTrade(seat,give,get){
  if(!resById(give)||!resById(get)||give===get)return false;
  if(p.res[give]<=0||G.trade[get]<=0)return false;
  p.res[give]--;G.trade[give]++;G.trade[get]--;p.res[get]++;
- logMsg(H.seats[seat].name+" 用 1 個"+resById(give).name+"換了 1 個"+resById(get).name+"。");
+ logMsg(H.seats[seat].name+" 在交易站交換了 1 個資源（1 換 1）。",seat,
+  H.seats[seat].name+" 用 1 個"+resById(give).name+" "+resById(give).icon+"換了 1 個"+resById(get).name+" "+resById(get).icon+"。");
  return true;
 }
 function doSteal(seat,target){
@@ -614,12 +628,20 @@ function scheduleBot(){
 }
 function viewFor(seat){
  var G=H.G;
+ /* 資源種類保密：傳給每位玩家的 view 只含自己的資源明細，
+    其他人只給資源總數（res 為 null）；狗狗／小屋／位置公開。
+    紀錄與提示也依觀看者過濾，別人的種類不外洩。 */
  return {settings:H.settings,phase:G.phase,turn:G.turn,turnCount:G.turnCount,me:seat,
   piles:G.piles,trade:G.trade,dogSupply:G.dogSupply,hutStacks:G.hutStacks.map(function(st){return {top:st.length?st[0]:null,left:st.length};}),hutLeft:hutTotal(G.hutStacks),
-  flipped:G.flipped,dest:G.dest,winner:G.winner,lastMsg:G.lastMsg,log:G.log.slice(0,30),
+  flipped:G.flipped,dest:G.dest,winner:G.winner,
+  lastMsg:logTextFor(G.lastEntry||G.lastMsg,seat),
+  log:G.log.slice(0,30).map(function(e){return logTextFor(e,seat);}),
   forest:G.forest.map(function(t){return t.up?{up:true,kind:t.kind,n:t.n,res:t.res}:{up:false};}),
   players:H.seats.map(function(s,i){return {name:s.name,isBot:s.isBot,connected:s.connected,control:s.control,
-   pos:G.players[i].pos,res:G.players[i].res,dogs:G.players[i].dogs,huts:G.players[i].huts};})};
+   pos:G.players[i].pos,
+   res:i===seat?JSON.parse(JSON.stringify(G.players[i].res)):null,
+   resTotal:resTotal(G.players[i].res),
+   dogs:G.players[i].dogs,huts:G.players[i].huts};})};
 }
 function broadcastAll(){
  if(!H||!H.G)return;
@@ -891,7 +913,9 @@ function rulesBodyHtml(){
  +'<h3>🔄 停建築格：標記全蓋回、交換 2 張</h3>'
  +'<p>停在建築格的回合結束時（無論有沒有蓋小屋），所有翻開的森林標記全部蓋回面朝下；該玩家可以公開交換其中 2 張的位置，也可以不交換。之後換下一位，重新靠記憶翻標記。（若 14 張全被翻開還沒人停建築格，網頁版會全部蓋回重新記憶。）</p>'
  +'<h3>🎉 勝利</h3>'
- +'<p>誰先蓋好第 3 間小屋，遊戲立即結束，由他獲勝。大家的資源數量都公開顯示在營地與玩家列（兒童版簡化）。機器人難度影響記憶力：簡單常忘記標記位置，專家全記得。</p>';
+ +'<p>誰先蓋好第 3 間小屋，遊戲立即結束，由他獲勝。</p>'
+ +'<h3>🎒 資源保密</h3>'
+ +'<p>每個人拿到什麼資源種類只有自己看得到：左邊玩家列中，自己會顯示五種資源的明細，其他人只顯示資源總數，看不到種類；遊戲紀錄裡別人也只會寫「採集到 1 個資源」或「交換了 1 個資源」，自己才看得到種類。狗狗數量、已蓋小屋和所在位置則公開。機器人難度影響記憶力：簡單常忘記標記位置，專家全記得。</p>';
 }
 function rulesHtml(){
  return '<div class="card rules"><h2>遊戲規則</h2>'+rulesBodyHtml()+'</div>';
@@ -986,11 +1010,16 @@ function renderGame(){
  if(C.phaseKey!==key){C.phaseKey=key;C.selSwap=[];C.selPay=[];C.selHut=-1;C.tradeGive="";C.tradeGet="";}
  var me=v.players[v.me],mine=myTurn(),pt=phaseText(v);
  var players=v.players.map(function(p,i){
+  var total=(p.resTotal!=null?p.resTotal:(p.res?resTotal(p.res):0));
+  /* 左邊玩家列：只有自己看得到五種資源明細，其他人只顯示資源總數 */
+  var resLine=(i===v.me&&p.res)
+   ?RES.map(function(r){return resChip(r.id,p.res[r.id]);}).join("")
+   :'<span class="res-hidden" title="其他玩家的資源種類保密">🎒 資源 ×'+total+'（種類保密）</span>';
   return '<div class="prow'+(v.turn===i&&v.phase!=="gameEnd"?" turn":"")+'"><div class="top">'
   +'<div class="avatar" style="background:'+SEAT_COLORS[i]+';width:40px;height:40px;font-size:17px">'+esc(p.name.slice(0,1))+'</div>'
   +'<div class="nm">'+esc(p.name)+(i===v.me?"（你）":"")+'</div>'
-  +'<div class="score-pill">🛖 '+p.huts+' <small>|</small> 資源 '+resTotal(p.res)+'</div></div>'
-  +'<div class="sub">'+RES.map(function(r){return resChip(r.id,p.res[r.id]);}).join("")
+  +'<div class="score-pill">🛖 '+p.huts+' <small>|</small> 資源 '+total+'</div></div>'
+  +'<div class="sub">'+resLine
   +'🐶×'+p.dogs+' · 在「'+SPACES[p.pos].name+'」'
   +(p.isBot?" · 機器人":p.connected?" · 已連線":" · 斷線（機器人接手）")+'</div></div>';
  }).join("");
@@ -1073,7 +1102,7 @@ function renderGame(){
  if(v.phase==="gameEnd"){
   actions='<div class="act-panel"><div class="ap-t">🏆 '+esc(v.players[v.winner].name)+' 獲勝！</div>'
   +'<table class="result-table"><tr><th>玩家</th><th>小屋</th><th>資源</th><th>狗狗</th></tr>'
-  +v.players.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>🛖×'+p.huts+'</td><td>'+resTotal(p.res)+'</td><td>🐶×'+p.dogs+'</td></tr>';}).join("")
+  +v.players.map(function(p){return '<tr><td>'+esc(p.name)+'</td><td>🛖×'+p.huts+'</td><td>'+(p.resTotal!=null?p.resTotal:0)+'</td><td>🐶×'+p.dogs+'</td></tr>';}).join("")
   +'</table></div>'
   +((C.solo||C.isHost)?'<button class="act-btn main" onclick="uiAgain()">再來一局</button>':'<div class="act-panel">等房主決定是否再來一局…</div>');
  }else if(!mine){
