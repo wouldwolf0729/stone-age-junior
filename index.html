@@ -39,7 +39,13 @@ input.txt:focus{outline:2px solid var(--teal)}
 .note{color:var(--muted);font-size:13.5px;line-height:1.65}
 .rules{margin-top:16px;line-height:1.75;font-size:15px}
 .rules h2{color:var(--gold)}
+.rules h3{color:var(--gold);margin:16px 0 4px;font-size:16.5px}
+.rules h3:first-of-type{margin-top:6px}
+.rules ul{margin:4px 0;padding-left:22px}
 .rules li{margin:4px 0}
+.rules p{margin:4px 0}
+.rules-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:6px 2px;background:none;color:var(--gold);font-size:20px;font-weight:900;text-align:left}
+.rules-toggle .rt-arrow{flex:none;font-size:15px;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:5px 13px;background:rgba(0,0,0,.28)}
 .room-code{font-size:clamp(34px,8vw,52px);font-weight:900;letter-spacing:.35em;text-align:center;color:var(--gold);margin:4px 0}
 .seat{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.22);margin:8px 0;border:1px solid var(--line)}
 .avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;flex:none;border:3px solid rgba(255,255,255,.85)}
@@ -276,7 +282,7 @@ function autoPayment(p,cost){
 /* ===== 狀態 ===== */
 var C={screen:"home",name:"",home:{pc:4,diff:"medium"},isHost:false,mySeat:-1,code:"",solo:false,
  room:null,view:null,error:"",busy:false,peer:null,conn:null,modal:null,
- selSwap:[],selPay:[],selHut:-1,tradeGive:"",tradeGet:"",phaseKey:""};
+ selSwap:[],selPay:[],selHut:-1,tradeGive:"",tradeGet:"",phaseKey:"",rulesOpen:true};
 var H=null,conns={},botTimer=null,countTimer=null;
 function makeCode(){var s="ABCDEFGHJKMNPQRSTUVWXYZ23456789",o="";for(var i=0;i<5;i++)o+=s[Math.floor(Math.random()*s.length)];return o;}
 function newHost(code,settings,solo){return {code:code,settings:settings,solo:!!solo,started:false,countdown:0,seats:[],G:null};}
@@ -849,6 +855,7 @@ function uiSkipSwap(){C.selSwap=[];sendAction({t:"swap",a:null,b:null});}
 function uiDone(){C.tradeGive="";C.tradeGet="";sendAction({t:"done"});}
 function uiAgain(){if(C.solo){uiSolo();return;}sendAction({t:"again"});}
 function uiModal(kind){C.modal=kind;render();}
+function uiToggleRules(){C.rulesOpen=!C.rulesOpen;render();}
 function uiConfirmLeave(){leaveToHome("");}
 /* ===== 畫面 ===== */
 function segHtml(current,options,fn){
@@ -860,17 +867,40 @@ function resChip(id,count){
  var r=resById(id);
  return '<span class="res-mini" title="'+r.name+'">'+r.icon+'×'+count+'</span>';
 }
+function rulesBodyHtml(){
+ return '<h3>🏆 目標</h3>'
+ +'<p>蒐集資源蓋小屋，<strong>先蓋好 3 間小屋的人立即獲勝</strong>。2～4 人進行。</p>'
+ +'<h3>🧺 設置</h3><ul>'
+ +'<li>五種資源：🫐漿果、🐟魚、🏺陶罐、➹箭頭、🦣象牙。3～4 人每種 4 個、2 人每種 3 個；交易站先各放 1 個，其餘放在對應的採集格。狗狗標記共 2 隻，放在狗狗格旁。</li>'
+ +'<li>版圖是橫式板圖，行動圓圈照箭頭順時針移動：狗狗（左中）→象牙沼澤（左上）→漿果森林（上中偏左）→陶罐黏土坑（上中偏右）→箭頭工匠（右上）→魚河邊（右中）→交易站（右下）→建築格（正中央）→回到狗狗。</li>'
+ +'<li>森林標記共 14 張，面朝下圍在版圖外圍（上邊 4 張、下邊 4 張、左邊 3 張、右邊 3 張），組成：骰面 1～6 各 1 張、貨物 5 種各 1 張、交易 1 張、狗狗 1 張、建築 1 張。</li>'
+ +'<li>小屋共 15 片，分三個區域（版圖左下三疊）每區疊 5 片，每疊最上面一塊翻開顯示成本，所以隨時有三間可選；某區買完就空了、不補。每間成本 2 個資源（網頁版以五種資源的兩兩組合生成）。</li>'
+ +'<li>所有人從建築格出發，由隨機一位玩家先手，之後依座位順序輪流。</li></ul>'
+ +'<h3>🌲 回合流程：翻標記 → 移動 → 執行停留格</h3><ul>'
+ +'<li>① <strong>翻標記</strong>：翻開 1 張面朝下的森林標記，翻開後保持面朝上，大家一起記位置。</li>'
+ +'<li>② <strong>移動</strong>：骰面（1～6）就照箭頭方向前進該點數格；貨物／交易／建築標記就順時針移到下一個同符號的格子（例如翻到魚，就到下一個河邊格）；狗狗標記可以移到版圖上任意一格。</li>'
+ +'<li>③ <strong>執行停留格行動</strong>（見下一節），做完結束回合換下一位。</li></ul>'
+ +'<h3>📍 停留格行動</h3><ul>'
+ +'<li><strong>採集格</strong>（沼澤／森林／黏土坑／工匠／河邊）：拿 1 個對應資源；該資源已被採完就拿不到。</li>'
+ +'<li><strong>交易站</strong>：可以任意次數 1 換 1 交換資源（拿自己 1 個換交易站 1 個，交易站保持 5 個），也可以不換直接結束。</li>'
+ +'<li><strong>狗狗格</strong>：拿 1 隻狗狗；狗狗供應沒了，就從任一其他玩家那裡搶 1 隻。</li>'
+ +'<li><strong>建築格</strong>：可以蓋小屋（見下一節），也可以不蓋。</li></ul>'
+ +'<h3>🛖 蓋小屋</h3><ul>'
+ +'<li>停在建築格時，從三個區域翻開的小屋中選一間，付它的成本（2 個資源）蓋好一間；狗狗可以抵任一資源。</li>'
+ +'<li>付出的資源回到對應採集格，用掉的狗狗歸還供應。買走一塊就露出該區下一塊的成本；某區 5 片買完，該區就變空、不能再從那區買。</li></ul>'
+ +'<h3>🔄 停建築格：標記全蓋回、交換 2 張</h3>'
+ +'<p>停在建築格的回合結束時（無論有沒有蓋小屋），所有翻開的森林標記全部蓋回面朝下；該玩家可以公開交換其中 2 張的位置，也可以不交換。之後換下一位，重新靠記憶翻標記。（若 14 張全被翻開還沒人停建築格，網頁版會全部蓋回重新記憶。）</p>'
+ +'<h3>🎉 勝利</h3>'
+ +'<p>誰先蓋好第 3 間小屋，遊戲立即結束，由他獲勝。大家的資源數量都公開顯示在營地與玩家列（兒童版簡化）。機器人難度影響記憶力：簡單常忘記標記位置，專家全記得。</p>';
+}
 function rulesHtml(){
- return '<div class="card rules"><h2>遊戲規則</h2><ul>'
- +'<li>2～4 人。五種資源：🫐漿果、🐟魚、🏺陶罐、➹箭頭、🦣象牙（3～4 人每種 4 個、2 人每種 3 個）。交易站先各放 1 個，其餘放在對應採集格。</li>'
- +'<li>版圖是橫式板圖，行動圓圈照箭頭順序移動：狗狗（左中）→象牙沼澤（左上）→漿果森林（上中偏左）→陶罐黏土坑（上中偏右）→箭頭工匠（右上）→魚河邊（右中）→交易站（右下）→建築格（正中央）→回到狗狗。14 張森林標記是綠色圓板塊，面朝下圍在版圖外圍（上邊 4 個、下邊 4 個、左邊 3 個、右邊 3 個）：骰面 1～6 各 1、貨物 5 種各 1、交易 1、狗狗 1、建築 1。</li>'
- +'<li>小屋共 15 片，分三個區域（版圖左下三疊）每區疊 5 片，每疊最上面一塊翻開顯示成本，所以隨時有三間可選（某區買完就空了）。每間成本 2 個資源（網頁版以五種資源的兩兩組合生成）。狗狗標記共 2 隻。</li>'
- +'<li>回合：①翻開 1 張森林標記（保持面朝上，大家一起記位置）②移動：骰面就前進該點數格；貨物／交易／建築就移到下一個同符號格；狗狗可移到任意格。③執行停留格行動。</li>'
- +'<li>採集格：拿 1 個對應資源（沒有就拿不到）。交易站：任意次數 1 換 1 交換（交易站保持 5 個）。狗狗格：拿 1 隻狗狗；供應沒了就從任一其他玩家搶 1 隻。</li>'
- +'<li>建築格：從三疊翻開的小屋中選一間付成本蓋（付的資源回採集格，狗狗可抵任一資源、用後歸還）；買走一塊就露出該疊下一塊，某區 5 片買完該區就空了、不補；也可以不蓋。停在建築格的回合結束時（無論有沒有蓋），所有翻開的森林標記全部蓋回，該玩家可公開交換其中 2 張的位置，或不交換。</li>'
- +'<li>先蓋好 3 間小屋的人立即獲勝！資源數量公開顯示在營地（兒童版簡化）。</li>'
- +'<li>機器人難度影響記憶力：簡單常忘記標記位置，專家全記得。</li>'
- +'</ul></div>';
+ return '<div class="card rules"><h2>遊戲規則</h2>'+rulesBodyHtml()+'</div>';
+}
+function gameRulesHtml(){
+ return '<div class="card rules"><button class="rules-toggle" onclick="uiToggleRules()" aria-expanded="'+(C.rulesOpen?"true":"false")+'">'
+ +'<span>📖 完整規則</span><span class="rt-arrow">'+(C.rulesOpen?"收合 ▲":"展開 ▼")+'</span></button>'
+ +(C.rulesOpen?rulesBodyHtml():'<p class="note">點「展開」看目標、設置、回合流程、停留格行動、蓋小屋與勝利條件。</p>')
+ +'</div>';
 }
 function renderHome(){
  var h=C.home;
@@ -1118,6 +1148,7 @@ function renderGame(){
  +'</div><div class="actions">'+actions+'</div></div>'
  +'<div class="bottom-area"><div class="bottom-head">你的營地（'+esc(me.name)+'）· 在「'+SPACES[me.pos].name+'」</div><div class="camp">'+camp+'</div></div>'
  +'<div class="log"><span class="lt">遊戲紀錄</span><br>'+v.log.map(esc).join("<br>")+'</div>'
+ +gameRulesHtml()
  +modalHtml();
 }
 function render(){
