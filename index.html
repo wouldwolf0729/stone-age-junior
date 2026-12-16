@@ -65,32 +65,57 @@ input.txt:focus{outline:2px solid var(--teal)}
 .score-pill{margin-left:auto;background:#0f2a17;border-radius:999px;padding:5px 12px;font-weight:900;font-size:14px;white-space:nowrap}
 .score-pill small{color:var(--muted);font-weight:500}
 .res-mini{display:inline-flex;align-items:center;gap:2px;margin-right:5px;font-weight:800}
-.board-card{background:linear-gradient(180deg,#2c6238,#1c4527);border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.board-card{background:repeating-linear-gradient(90deg,#dcb984 0 54px,#d3ad72 54px 56px),linear-gradient(180deg,#e3c28d,#cfa873);border:1px solid #8a6535;border-radius:20px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.4);color:#3a2a16}
 .board-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.board-head .bt{font-weight:900;font-size:18px;color:var(--gold)}
-.msg{background:#fff8e7;color:#33302a;border-radius:999px;padding:8px 16px;font-size:14.5px;font-weight:700;text-align:center;margin:0 auto 12px;max-width:680px}
-.ring{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.space{position:relative;border-radius:18px;padding:10px 8px 8px;min-height:118px;border:3px solid rgba(255,255,255,.25);color:#2c2114;text-align:center;width:100%}
-.space .sp-ico{font-size:34px;line-height:1.1}
-.space .sp-nm{font-weight:900;font-size:16px}
-.space .sp-sub{font-size:12px;font-weight:700;opacity:.8;line-height:1.45}
-.space.dest{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,201,77,.55)}
-.space.pickable{cursor:pointer;border-color:#fff}
-.space.pickable:hover{filter:brightness(1.08)}
-.pawns{display:flex;justify-content:center;gap:4px;margin-top:5px;min-height:26px;flex-wrap:wrap}
-.pawn{width:26px;height:26px;border-radius:50%;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-.center-cell{background:rgba(0,0,0,.3);border:2px dashed rgba(255,201,77,.55);border-radius:18px;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:118px}
-.center-cell .cc-t{font-weight:900;color:var(--gold);font-size:14px}
-.hut-cost{display:flex;gap:4px;align-items:center;justify-content:center;font-size:14px;font-weight:900;flex-wrap:wrap}
-.forest{margin-top:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:16px;padding:12px}
-.forest .ft{font-weight:900;color:var(--gold);margin-bottom:8px;font-size:15px}
-.forest-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.tile{min-height:74px;border-radius:14px;border:3px solid rgba(255,255,255,.35);font-weight:900;font-size:14px;padding:6px 2px;color:#fff;background:repeating-linear-gradient(45deg,#2e7d46,#2e7d46 8px,#27693c 8px,#27693c 16px)}
-.tile .ti{font-size:26px;display:block;line-height:1.15}
-.tile.up{background:#fff3d6;color:#4a2f00;border-color:var(--gold)}
-.tile.pickable{cursor:pointer;border-color:#fff}
-.tile.pickable:hover{filter:brightness(1.15)}
-.tile.sel{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,138,92,.6)}
+.board-head .bt{font-weight:900;font-size:18px;color:#5b3a12}
+.board-head .pill{background:rgba(70,45,15,.85);color:#ffe9bd}
+.msg{background:#fff8e7;color:#33302a;border-radius:999px;padding:8px 16px;font-size:14.5px;font-weight:700;text-align:center;margin:0 auto 12px;max-width:680px;box-shadow:0 2px 8px rgba(90,60,20,.25)}
+/* 桌上攤開的版圖：森林圓板塊圍在外圍（上4 下4 左3 右3），中央橫式板圖 */
+.table-scene{--ftile:clamp(44px,9vw,66px);--fcol:calc(var(--ftile)*.74);display:grid;grid-template-columns:var(--fcol) minmax(0,1fr) var(--fcol);grid-template-rows:var(--fcol) auto var(--fcol);grid-template-areas:". ftop ." "fleft board fright" ". fbot .";padding:calc(var(--ftile)*.16);container-type:inline-size}
+.forest-row{display:flex;justify-content:space-around;align-items:center}
+.forest-row.top{grid-area:ftop}.forest-row.bottom{grid-area:fbot}
+.forest-col{display:flex;flex-direction:column;justify-content:space-around;align-items:center}
+.forest-col.left{grid-area:fleft}.forest-col.right{grid-area:fright}
+.main-board{grid-area:board;position:relative;aspect-ratio:4/3;border:4px solid #6b4a2a;border-radius:18px;box-shadow:inset 0 0 0 2px rgba(255,248,231,.5),0 8px 22px rgba(70,45,15,.45);
+ background:
+  radial-gradient(ellipse 48% 40% at 16% 14%,rgba(43,120,64,.95),rgba(43,120,64,0) 72%),
+  radial-gradient(ellipse 44% 36% at 45% 56%,rgba(240,205,128,.96),rgba(240,205,128,0) 74%),
+  radial-gradient(ellipse 40% 42% at 72% 12%,rgba(176,116,72,.92),rgba(176,116,72,0) 72%),
+  radial-gradient(ellipse 30% 74% at 96% 56%,rgba(84,166,214,.96),rgba(84,166,214,0) 74%),
+  radial-gradient(ellipse 48% 40% at 14% 100%,rgba(74,90,110,.96),rgba(74,90,110,0) 74%),
+  linear-gradient(135deg,#79b06a 0%,#cdb877 46%,#8fb8c9 100%)}
+.scenery{position:absolute;pointer-events:none;opacity:.55;font-size:clamp(15px,3.4cqw,26px);line-height:1;transform:translate(-50%,-50%)}
+.route-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.space{position:absolute;transform:translate(-50%,-50%);width:18.5%;aspect-ratio:1;border-radius:50%;padding:2% 1%;border:3px solid #6b4a2a;color:#2c2114;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 4px 10px rgba(50,35,10,.4);z-index:3}
+.space:disabled{opacity:1;cursor:default}
+.space .sp-ico{font-size:clamp(17px,4.6cqw,32px);line-height:1.08}
+.space .sp-nm{font-weight:900;font-size:clamp(10px,2.5cqw,15px);line-height:1.2;white-space:nowrap}
+.space .sp-sub{font-size:clamp(9px,2.1cqw,12.5px);font-weight:900;line-height:1.25;white-space:nowrap}
+.space .trade-icons{font-size:clamp(9px,2.4cqw,15px);line-height:1.25;letter-spacing:0;white-space:nowrap}
+.space.dest{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,201,77,.75),0 0 22px rgba(255,201,77,.8)}
+.space.pickable{cursor:pointer;border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.65),0 4px 10px rgba(50,35,10,.4)}
+.space.pickable:hover{filter:brightness(1.1)}
+.pile{position:absolute;top:-4%;right:-20%;background:#fff8e7;border:2px solid #6b4a2a;border-radius:999px;padding:1px 7px;font-size:clamp(10px,2.2cqw,13px);font-weight:900;white-space:nowrap;box-shadow:0 2px 6px rgba(50,35,10,.35);pointer-events:none;z-index:4}
+.pile.left{right:auto;left:-20%}
+.trade-stock{position:absolute;left:50%;bottom:-20%;transform:translateX(-50%);background:rgba(255,248,231,.94);border:2px solid #6b4a2a;border-radius:999px;padding:1px 8px;font-size:clamp(9.5px,2.1cqw,12.5px);font-weight:900;white-space:nowrap;pointer-events:none;z-index:4}
+.dog-slots{position:absolute;left:1.5%;top:40%;display:flex;flex-direction:column;gap:6px;z-index:2}
+.dog-slot{width:clamp(26px,6cqw,42px);aspect-ratio:1.25;border:2px dashed rgba(255,248,231,.9);border-radius:8px;background:rgba(40,55,75,.35);display:flex;align-items:center;justify-content:center;font-size:clamp(14px,3.4cqw,22px)}
+.pawns{position:absolute;left:50%;bottom:-10%;transform:translateX(-50%);display:flex;justify-content:center;gap:3px;flex-wrap:nowrap;pointer-events:none;z-index:5}
+.pawn{width:clamp(25px,5.2cqw,37px);height:clamp(25px,5.2cqw,37px);border-radius:50% 50% 46% 46%;color:#fff;font-weight:900;font-size:clamp(12px,2.6cqw,17px);display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);flex:none}
+.hut-stacks{position:absolute;left:2.5%;bottom:3%;width:39%;display:flex;gap:3.5%;z-index:2}
+.hut-stack{flex:1;aspect-ratio:.86;background:linear-gradient(180deg,#f3cf8e,#dfa95c);border:3px solid #6b4a2a;border-radius:10px 10px 6px 6px;box-shadow:3px 3px 0 #b98a4e,6px 6px 0 #966f3a,0 6px 12px rgba(50,35,10,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;text-align:center;color:#4a2f00}
+.hut-stack .hs-ico{font-size:clamp(15px,3.8cqw,27px);line-height:1.05}
+.hut-stack .hs-cost{font-size:clamp(13px,3.2cqw,19px);font-weight:900;line-height:1.25;white-space:nowrap}
+.hut-stack .hs-lab{font-size:clamp(8.5px,1.9cqw,11.5px);font-weight:800;line-height:1.2;white-space:nowrap}
+.hut-stack.down{background:linear-gradient(180deg,#8a6a44,#6f5230);color:#ffe9bd}
+.forest-title{text-align:center;font-weight:900;color:#5b3a12;font-size:14.5px;margin-top:6px}
+.tile{width:var(--ftile);height:var(--ftile);flex:none;border-radius:50%;border:3px solid #14532d;font-weight:900;font-size:clamp(10px,2.1cqw,13px);padding:2px;color:#eaffef;background:radial-gradient(circle at 35% 30%,#5cb874,#1f6b35 72%);box-shadow:inset 0 0 0 3px rgba(255,255,255,.28),0 4px 10px rgba(70,45,15,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;position:relative;z-index:6}
+.tile .ti{font-size:clamp(18px,4.2cqw,28px);display:block;line-height:1.1}
+.tile .tn{font-size:9.5px;font-weight:800;opacity:.85}
+.tile.up{background:radial-gradient(circle at 35% 30%,#fffdf4,#ffe9b8 75%);color:#4a2f00;border-color:#b98a1e}
+.tile.pickable{cursor:pointer;border-color:#fff;box-shadow:0 0 0 3px rgba(255,201,77,.8),0 4px 10px rgba(70,45,15,.4)}
+.tile.pickable:hover{filter:brightness(1.14)}
+.tile.sel{border-color:var(--coral);box-shadow:0 0 0 4px rgba(255,138,92,.75)}
 .tile:disabled{cursor:default;opacity:1}
 .actions{display:flex;flex-direction:column;gap:10px}
 .act-btn{min-height:60px;border-radius:999px;background:#fff8e7;color:#33302a;font-weight:900;font-size:16px;padding:10px 16px;border:3px solid var(--gold);text-align:left;display:flex;align-items:center;gap:10px;width:100%}
@@ -129,9 +154,18 @@ input.txt:focus{outline:2px solid var(--teal)}
  .actions{flex-direction:row;flex-wrap:wrap}
  .actions .act-btn{flex:1 1 150px}
  .actions .act-panel{flex:1 1 100%}
- .forest-grid{grid-template-columns:repeat(4,1fr)}
- .space{min-height:104px;padding:8px 4px}
- .space .sp-ico{font-size:27px}.space .sp-nm{font-size:14px}
+ .board-card{padding:9px}
+ .msg{font-size:13.5px;padding:7px 12px}
+}
+@media(max-width:560px){
+ .wrap{padding-left:8px;padding-right:8px}
+ .table-scene{--ftile:42px;--fcol:28px;padding:7px}
+ .main-board{aspect-ratio:1/.94}
+ .space{width:19.5%}
+ .pawn{width:23px;height:23px;font-size:12px;border-width:2px}
+ .hut-stacks{width:42%}
+ .dog-slots{left:.5%}
+ .board-head .bt{font-size:16px}
 }
 </style>
 </head>
@@ -147,18 +181,18 @@ var RES=[
  {id:"ivory",name:"象牙",icon:"🦣",place:"沼澤",color:"#e8dcc0"}
 ];
 function resById(id){for(var i=0;i<RES.length;i++)if(RES[i].id===id)return RES[i];return null;}
-/* 環形板塊順時針（網頁版排列）：採集與交易／狗／建築交錯 */
+/* 環道照實體版圖照片順序（箭頭方向）：狗→象牙→漿果→陶罐→箭頭→魚→交易站→建築格→狗
+   x/y 為行動圓圈在橫式板圖上的位置（%） */
 var SPACES=[
- {kind:"gather",res:"berry",name:"森林",icon:"🌲",bg:"#bfe3b4"},
- {kind:"gather",res:"fish",name:"河邊",icon:"🏞️",bg:"#b7dcf2"},
- {kind:"trade",name:"交易站",icon:"🤝",bg:"#f7e3ac"},
- {kind:"gather",res:"pot",name:"黏土坑",icon:"🟤",bg:"#f0c9a8"},
- {kind:"dog",name:"狗狗",icon:"🐶",bg:"#f6cdd8"},
- {kind:"gather",res:"arrow",name:"工匠",icon:"🪨",bg:"#d5d9de"},
- {kind:"gather",res:"ivory",name:"沼澤",icon:"🌾",bg:"#e6e2b8"},
- {kind:"build",name:"建築格",icon:"🛖",bg:"#f9d29a"}
+ {kind:"dog",name:"狗狗",icon:"🐶",bg:"#f6cdd8",x:20,y:52},
+ {kind:"gather",res:"ivory",name:"沼澤",icon:"🦣",bg:"#e6e2b8",x:19,y:24},
+ {kind:"gather",res:"berry",name:"森林",icon:"🫐",bg:"#bfe3b4",x:40,y:17},
+ {kind:"gather",res:"pot",name:"黏土坑",icon:"🏺",bg:"#f0c9a8",x:61,y:19},
+ {kind:"gather",res:"arrow",name:"工匠",icon:"➹",bg:"#d5d9de",x:82,y:19},
+ {kind:"gather",res:"fish",name:"河邊",icon:"🐟",bg:"#b7dcf2",x:84,y:48},
+ {kind:"trade",name:"交易站",icon:"🤝",bg:"#f7e3ac",x:66,y:75},
+ {kind:"build",name:"建築格",icon:"🛖",bg:"#f9d29a",x:44,y:52}
 ];
-var GRID_ORDER=[0,1,2,7,-1,3,6,5,4]; /* 3x3 環道，-1 為中央 */
 var SEAT_COLORS=["#e53935","#1e88e5","#43a047","#fb8c00"];
 var BOT_NAMES=["小石頭","阿莓","河邊客","陶陶","獵手君","象牙妹"];
 var DIFFS=[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]];
@@ -287,7 +321,7 @@ function startGame(){
  H.G={phase:"flip",turn:Math.floor(Math.random()*pc),turnCount:1,
   piles:piles,trade:trade,dogSupply:2,forest:makeForest(),
   hutDeck:huts.slice(1),hut:huts[0],flipped:-1,dest:-1,winner:-1,log:[],lastMsg:"",
-  players:H.seats.map(function(){return {pos:7,res:emptyRes(),dogs:0,huts:0};}),
+  players:H.seats.map(function(){return {pos:7, /* 建築格 */res:emptyRes(),dogs:0,huts:0};}),
   botMem:H.seats.map(function(){return {};})};
  H.started=true;
  H.G.lastMsg="遊戲開始，"+H.seats[H.G.turn].name+" 先手。翻一張森林標記，蒐集資源蓋小屋，先蓋 3 間獲勝！";
@@ -785,7 +819,7 @@ function resChip(id,count){
 function rulesHtml(){
  return '<div class="card rules"><h2>遊戲規則</h2><ul>'
  +'<li>2～4 人。五種資源：🫐漿果、🐟魚、🏺陶罐、➹箭頭、🦣象牙（3～4 人每種 4 個、2 人每種 3 個）。交易站先各放 1 個，其餘放在對應採集格。</li>'
- +'<li>版圖是環形行動格（網頁版排列）：森林、河邊、交易站、黏土坑、狗狗、工匠、沼澤、建築格，順時針移動。14 張森林標記面朝下圍在版圖旁：骰面 1～6 各 1、貨物 5 種各 1、交易 1、狗狗 1、建築 1。</li>'
+ +'<li>版圖是橫式板圖，行動圓圈照箭頭順序移動：狗狗（左中）→象牙沼澤（左上）→漿果森林（上中偏左）→陶罐黏土坑（上中偏右）→箭頭工匠（右上）→魚河邊（右中）→交易站（右下）→建築格（正中央）→回到狗狗。14 張森林標記是綠色圓板塊，面朝下圍在版圖外圍（上邊 4 個、下邊 4 個、左邊 3 個、右邊 3 個）：骰面 1～6 各 1、貨物 5 種各 1、交易 1、狗狗 1、建築 1。</li>'
  +'<li>小屋共 15 片洗勻疊好，翻開 1 片，每間成本 2 個資源（網頁版以五種資源的兩兩組合生成）。狗狗標記共 2 隻。</li>'
  +'<li>回合：①翻開 1 張森林標記（保持面朝上，大家一起記位置）②移動：骰面就前進該點數格；貨物／交易／建築就移到下一個同符號格；狗狗可移到任意格。③執行停留格行動。</li>'
  +'<li>採集格：拿 1 個對應資源（沒有就拿不到）。交易站：任意次數 1 換 1 交換（交易站保持 5 個）。狗狗格：拿 1 隻狗狗；供應沒了就從任一其他玩家搶 1 隻。</li>'
@@ -872,12 +906,6 @@ function phaseText(v){
  }
  return ["",""];
 }
-function spaceSub(v,sp){
- if(sp.kind==="gather"){var r=resById(sp.res);return r.icon+" "+r.name+" ×"+v.piles[sp.res];}
- if(sp.kind==="trade")return RES.map(function(r){return r.icon+"×"+v.trade[r.id];}).join(" ");
- if(sp.kind==="dog")return "🐶 供應 ×"+v.dogSupply;
- return v.hut?("成本 "+v.hut.map(function(c){return resById(c).icon;}).join("＋")):"小屋蓋完了";
-}
 function renderGame(){
  var v=C.view;if(!v)return renderHome();
  var key=v.turn+"|"+v.phase+"|"+v.turnCount+"|"+v.flipped;
@@ -892,32 +920,74 @@ function renderGame(){
   +'🐶×'+p.dogs+' · 在「'+SPACES[p.pos].name+'」'
   +(p.isBot?" · 機器人":p.connected?" · 已連線":" · 斷線（機器人接手）")+'</div></div>';
  }).join("");
- var cells=GRID_ORDER.map(function(idx){
-  if(idx<0){
-   return '<div class="center-cell"><div class="cc-t">🛖 目前小屋（剩 '+v.hutLeft+' 片）</div>'
-   +(v.hut?'<div class="hut-cost">'+v.hut.map(function(c){var r=resById(c);return '<span>'+r.icon+' '+r.name+'</span>';}).join('<span>＋</span>')+'</div>'
-     :'<div>小屋都蓋完了</div>')
-   +'<div class="cc-t">🐶 狗狗供應 ×'+v.dogSupply+'</div>'
-   +(v.flipped>=0&&v.forest[v.flipped].up? '<div>本回合：'+tileLabel(v.forest[v.flipped]).icon+' '+tileLabel(v.forest[v.flipped]).text+'</div>':"")
-   +'</div>';
-  }
-  var sp=SPACES[idx];
-  var pawns=v.players.map(function(p,i){
-   return p.pos===idx?'<span class="pawn" style="background:'+SEAT_COLORS[i]+'" title="'+esc(p.name)+'">'+esc(p.name.slice(0,1))+'</span>':"";
+ /* 箭頭路徑：依 SPACES 順序連到下一格（viewBox 100x75 對應板圖 4:3） */
+ var route='<svg class="route-svg" viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true">'
+ +'<defs><marker id="routeArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#fff8e7" stroke="#6b4a2a" stroke-width="1"/></marker></defs>'
+ +SPACES.map(function(sp,i){
+   var nx=SPACES[(i+1)%SPACES.length];
+   var x1=sp.x,y1=sp.y*0.75,x2=nx.x,y2=nx.y*0.75;
+   var dx=x2-x1,dy=y2-y1,len=Math.sqrt(dx*dx+dy*dy)||1;
+   var trim=Math.min(9.5,len*0.34);
+   var sx=x1+dx/len*trim,sy=y1+dy/len*trim,ex=x2-dx/len*(trim+1.5),ey=y2-dy/len*(trim+1.5);
+   var mx=(sx+ex)/2-dy/len*2.2,my=(sy+ey)/2+dx/len*2.2;
+   return '<path d="M'+sx.toFixed(1)+','+sy.toFixed(1)+' Q'+mx.toFixed(1)+','+my.toFixed(1)+' '+ex.toFixed(1)+','+ey.toFixed(1)+'" fill="none" stroke="rgba(255,248,231,.92)" stroke-width="0.85" stroke-linecap="round" marker-end="url(#routeArrow)"/>';
+  }).join("")+'</svg>';
+ var scenery=[["🌲🌲",7,8],["🦣",6,22],["⛰️",71,6],["🌊",93,90],["🔥",50,88]].map(function(d){
+   return '<span class="scenery" style="left:'+d[1]+'%;top:'+d[2]+'%" aria-hidden="true">'+d[0]+'</span>';
+  }).join("");
+ var cells=SPACES.map(function(sp,idx){
+  var pawns=v.players.map(function(pl,i){
+   return pl.pos===idx?'<span class="pawn" style="background:'+SEAT_COLORS[i]+'" title="'+esc(pl.name)+'">'+esc(pl.name.slice(0,1))+'</span>':"";
   }).join("");
   var pick=mine&&v.phase==="chooseDest";
-  return '<button class="space'+(v.dest===idx&&(v.phase==="move")?" dest":"")+(pick?" pickable":"")+'" style="background:'+sp.bg+'" '
-  +(pick?'onclick="uiChooseDest('+idx+')"':"disabled")+'>'
-  +'<div class="sp-ico">'+sp.icon+'</div><div class="sp-nm">'+sp.name+'</div>'
-  +'<div class="sp-sub">'+spaceSub(v,sp)+'</div><div class="pawns">'+pawns+'</div></button>';
+  var inner="";
+  if(sp.kind==="gather"){
+   var r=resById(sp.res);
+   inner='<span class="pile'+(idx===5?" left":"")+'" title="'+r.name+'供應">'+r.icon+'×'+v.piles[sp.res]+'</span>'
+   +'<div class="sp-ico">'+r.icon+'</div><div class="sp-nm">'+r.name+'</div><div class="sp-sub">'+sp.name+'</div>';
+  }else if(sp.kind==="trade"){
+   inner='<div class="trade-icons">'+RES.map(function(r){return r.icon;}).join("")+'</div><div class="sp-nm">交易站</div>'
+   +'<span class="trade-stock">'+RES.map(function(r){return r.icon+"×"+v.trade[r.id];}).join(" ")+'</span>';
+  }else if(sp.kind==="dog"){
+   inner='<span class="pile" title="狗狗供應">🐶×'+v.dogSupply+'</span>'
+   +'<div class="sp-ico">🐶</div><div class="sp-nm">狗狗</div>';
+  }else{
+   inner='<div class="sp-ico">🛖</div><div class="sp-nm">建築格</div>'
+   +'<div class="sp-sub">'+(v.hut?v.hut.map(function(c){return resById(c).icon;}).join("＋"):"蓋完了")+'</div>';
+  }
+  return '<button class="space'+(v.dest===idx&&v.phase==="move"?" dest":"")+(pick?" pickable":"")+'" style="background:'+sp.bg+';left:'+sp.x+'%;top:'+sp.y+'%" '
+  +'aria-label="'+sp.name+'" '+(pick?'onclick="uiChooseDest('+idx+')"':"disabled")+'>'
+  +inner+'<span class="pawns">'+pawns+'</span></button>';
  }).join("");
- var forest=v.forest.map(function(t,i){
-  if(t.up){var lab=tileLabel(t);return '<button class="tile up" disabled><span class="ti">'+lab.icon+'</span>'+lab.text+'</button>';}
+ /* 狗格旁 2 個狗標記格（供應剩幾隻就亮幾格） */
+ var dogSlots='<div class="dog-slots" aria-label="狗狗供應 '+v.dogSupply+' 隻">'
+ +[0,1].map(function(i){return '<div class="dog-slot">'+(v.dogSupply>i?"🐶":"")+'</div>';}).join("")+'</div>';
+ /* 左下三疊小屋板塊：第一疊翻開顯示目前成本，另兩疊面朝下（不偷看下一片） */
+ var hutStacks='<div class="hut-stacks">'
+ +'<div class="hut-stack"><div class="hs-ico">🛖</div>'
+ +(v.hut?'<div class="hs-cost" title="成本 '+v.hut.map(function(c){return resById(c).name;}).join("＋")+'">'+v.hut.map(function(c){return resById(c).icon;}).join("＋")+'</div>'
+        :'<div class="hs-cost">蓋完了</div>')
+ +'<div class="hs-lab">目前小屋</div></div>'
+ +'<div class="hut-stack down"><div class="hs-ico">🛖</div><div class="hs-cost">？</div><div class="hs-lab">小屋堆</div></div>'
+ +'<div class="hut-stack down"><div class="hs-ico">🛖</div><div class="hs-cost">剩 '+v.hutLeft+' 片</div><div class="hs-lab">小屋堆</div></div>'
+ +'</div>';
+ var board='<div class="main-board">'+scenery+route+dogSlots+cells+hutStacks+'</div>';
+ /* 森林標記圍外圍：上 0-3、右 4-6、下 7-10、左 11-13（照照片 4/3/4/3） */
+ function tileHtml(t,i){
+  if(t.up){var lab=tileLabel(t);return '<button class="tile up" disabled aria-label="森林標記 '+(i+1)+' 已翻開 '+lab.text+'"><span class="ti">'+lab.icon+'</span>'+lab.text+'<span class="tn">森林 '+(i+1)+'</span></button>';}
   var pick=mine&&(v.phase==="flip"||v.phase==="swap");
   var fn=v.phase==="flip"?"uiFlip("+i+")":"uiSwapSel("+i+")";
-  return '<button class="tile'+(pick?" pickable":"")+(C.selSwap.indexOf(i)>=0?" sel":"")+'" '
-  +(pick?'onclick="'+fn+'"':"disabled")+'><span class="ti">🌲</span>森林 '+(i+1)+'</button>';
- }).join("");
+  return '<button class="tile'+(pick?" pickable":"")+(C.selSwap.indexOf(i)>=0?" sel":"")+'" aria-label="森林標記 '+(i+1)+'" '
+  +(pick?'onclick="'+fn+'"':"disabled")+'><span class="ti">🌲</span><span class="tn">森林 '+(i+1)+'</span></button>';
+ }
+ function tileRange(a,b){var o="";for(var i=a;i<=b;i++)o+=tileHtml(v.forest[i],i);return o;}
+ var table='<div class="table-scene">'
+ +'<div class="forest-row top">'+tileRange(0,3)+'</div>'
+ +'<div class="forest-col left">'+tileRange(11,13)+'</div>'
+ +board
+ +'<div class="forest-col right">'+tileRange(4,6)+'</div>'
+ +'<div class="forest-row bottom">'+tileRange(7,10)+'</div>'
+ +'</div><div class="forest-title">🌲 森林標記圍在版圖周圍（翻開保持面朝上，停建築格才全部蓋回）</div>';
  var actions="";
  if(v.phase==="gameEnd"){
   actions='<div class="act-panel"><div class="ap-t">🏆 '+esc(v.players[v.winner].name)+' 獲勝！</div>'
@@ -928,7 +998,7 @@ function renderGame(){
  }else if(!mine){
   actions='<div class="act-panel"><div class="ap-t">等待 '+esc(v.players[v.turn].name)+' 行動…</div><div class="note">'+pt[1]+'</div></div>';
  }else if(v.phase==="flip"){
-  actions='<div class="act-panel"><div class="ap-t">🌲 翻森林標記</div><div class="note">點中間一張面朝下的森林標記翻開。記住翻開過的位置，下次就能挑想要的！</div></div>';
+  actions='<div class="act-panel"><div class="ap-t">🌲 翻森林標記</div><div class="note">點版圖周圍一張面朝下的森林標記翻開。記住翻開過的位置，下次就能挑想要的！</div></div>';
  }else if(v.phase==="move"){
   var lab=tileLabel(v.forest[v.flipped]);
   actions='<button class="act-btn main" onclick="uiMove()">確認移動到「'+SPACES[v.dest].name+'」</button>'
@@ -982,10 +1052,11 @@ function renderGame(){
  +'<div class="phase-bar"><div class="ph">'+pt[0]+'</div><div class="ds">'
  +(C.solo?"快速單人測試":("房間碼 "+esc(C.code)))+' · '+v.players.length+' 人 · 機器人難度：'+diffLabel(v.settings.diff)+' · '+pt[1]+'</div></div></div>'
  +'<div class="game-grid"><div class="players">'+players+'</div>'
- +'<div class="board-card"><div class="board-head"><span class="bt">🗺️ 遊戲板塊（順時針移動）</span><span class="pill">先蓋 3 間小屋獲勝</span></div>'
+ +'<div class="board-card"><div class="board-head"><span class="bt">🗺️ 遊戲板圖（照箭頭移動）</span><span class="pill">'
+ +(v.flipped>=0&&v.forest[v.flipped].up?("本回合翻到 "+tileLabel(v.forest[v.flipped]).icon+" "+tileLabel(v.forest[v.flipped]).text):"先蓋 3 間小屋獲勝")
+ +'</span></div>'
  +'<div class="msg">'+esc(v.lastMsg)+'</div>'
- +'<div class="ring">'+cells+'</div>'
- +'<div class="forest"><div class="ft">🌲 森林標記（翻開保持面朝上，停建築格才全部蓋回）</div><div class="forest-grid">'+forest+'</div></div>'
+ +table
  +'</div><div class="actions">'+actions+'</div></div>'
  +'<div class="bottom-area"><div class="bottom-head">你的營地（'+esc(me.name)+'）· 在「'+SPACES[me.pos].name+'」</div><div class="camp">'+camp+'</div></div>'
  +'<div class="log"><span class="lt">遊戲紀錄</span><br>'+v.log.map(esc).join("<br>")+'</div>'
