@@ -101,27 +101,22 @@ input.txt:focus{outline:2px solid var(--teal)}
   linear-gradient(135deg,#79b06a 0%,#cdb877 46%,#8fb8c9 100%)}
 .scenery{position:absolute;pointer-events:none;opacity:.55;font-size:clamp(15px,3.4cqw,26px);line-height:1;transform:translate(-50%,-50%)}
 .route-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.space{position:absolute;transform:translate(-50%,-50%);width:18.5%;aspect-ratio:1;border-radius:50%;padding:.8% 1% 1%;border:3px solid #6b4a2a;color:#2c2114;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 4px 10px rgba(50,35,10,.4);z-index:3}
+.space{position:absolute;transform:translate(-50%,-50%);width:18.5%;aspect-ratio:1;border-radius:50%;padding:2% 1%;border:3px solid #6b4a2a;color:#2c2114;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 4px 10px rgba(50,35,10,.4);z-index:3}
 .space:disabled{opacity:1;cursor:default}
-.space .sp-ico{font-size:clamp(15px,3.6cqw,27px);line-height:1.08}
-.space.kind-trade .sp-ico{font-size:clamp(13px,2.9cqw,22px)}
-.space .sp-nm{font-weight:900;font-size:clamp(10px,2.2cqw,14px);line-height:1.2;white-space:nowrap}
-.space .sp-sub{font-size:clamp(9px,1.8cqw,11.5px);font-weight:900;line-height:1.25;white-space:nowrap}
+.space .sp-ico{font-size:clamp(17px,4.6cqw,32px);line-height:1.08}
+.space .sp-nm{font-weight:900;font-size:clamp(10px,2.5cqw,15px);line-height:1.2;white-space:nowrap}
+.space .sp-sub{font-size:clamp(9px,2.1cqw,12.5px);font-weight:900;line-height:1.25;white-space:nowrap}
 .space .trade-icons{font-size:clamp(9px,2.4cqw,15px);line-height:1.25;letter-spacing:0;white-space:nowrap}
 .space.dest{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,201,77,.75),0 0 22px rgba(255,201,77,.8)}
 .space.pickable{cursor:pointer;border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.65),0 4px 10px rgba(50,35,10,.4)}
 .space.pickable:hover{filter:brightness(1.1)}
 .pile{position:absolute;top:-8%;right:-6%;background:#fff8e7;border:2px solid #6b4a2a;border-radius:999px;padding:1px 7px;font-size:clamp(10px,2.2cqw,13px);font-weight:900;white-space:nowrap;box-shadow:0 2px 6px rgba(50,35,10,.35);pointer-events:none;z-index:4}
 .pile.left{right:auto;left:-6%}
-.trade-stock{display:block;font-size:clamp(8px,1.55cqw,10.5px);font-weight:900;line-height:1.25;white-space:normal;pointer-events:none}
+.trade-stock{display:block;font-size:clamp(8px,1.9cqw,11.5px);font-weight:900;line-height:1.35;white-space:normal;pointer-events:none}
 .dog-slots{position:absolute;left:1.5%;top:40%;display:flex;flex-direction:column;gap:6px;z-index:2}
 .dog-slot{width:clamp(26px,6cqw,42px);aspect-ratio:1.25;border:2px dashed rgba(255,248,231,.9);border-radius:8px;background:rgba(40,55,75,.35);display:flex;align-items:center;justify-content:center;font-size:clamp(14px,3.4cqw,22px)}
-/* 棋子獨立一層（不在格子按鈕裡）：與格子同心同寬、落在圓內下半部，層級高於所有版圖按鈕與小屋疊，永遠看得見；不擋點擊 */
-.pawns{position:absolute;transform:translate(-50%,-50%);width:18.5%;aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center;flex-wrap:nowrap;pointer-events:none;z-index:12}
-.pawn{width:29%;aspect-ratio:1;margin:0 .8% 3.5%;border-radius:50% 50% 46% 46%;color:#fff;font-weight:900;font-size:clamp(10px,2.3cqw,16px);line-height:1;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);flex:none}
-.pawns.n2 .pawn{width:26%}
-.pawns.n3 .pawn{width:24.5%}
-.pawns.n4 .pawn{width:23%;font-size:clamp(9px,2cqw,14px)}
+.pawns{position:absolute;left:50%;bottom:-36%;transform:translateX(-50%);display:flex;justify-content:center;gap:3px;flex-wrap:nowrap;pointer-events:none;z-index:5}
+.pawn{width:clamp(23px,4.8cqw,32px);height:clamp(23px,4.8cqw,32px);border-radius:50% 50% 46% 46%;color:#fff;font-weight:900;font-size:clamp(12px,2.6cqw,17px);display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);flex:none}
 .hut-stacks{position:absolute;left:2%;bottom:3%;width:36%;display:flex;gap:3.5%;z-index:4}
 .hut-stack{flex:1;min-width:0;aspect-ratio:.86;background:linear-gradient(180deg,#f3cf8e,#dfa95c);border:3px solid #6b4a2a;border-radius:10px 10px 6px 6px;box-shadow:3px 3px 0 #b98a4e,6px 6px 0 #966f3a,0 6px 12px rgba(50,35,10,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;text-align:center;color:#4a2f00}
 .hut-stack .hs-ico{font-size:clamp(15px,3.8cqw,27px);line-height:1.05}
@@ -259,17 +254,13 @@ button.res-hidden{font-family:inherit;font-size:13px;cursor:pointer;white-space:
  .seat .nm{font-size:16px}
  .table-scene{--ftile:42px;--fcol:28px;padding:7px}
  .main-board{aspect-ratio:1/1.08}
- .space{width:20.5%;padding:.8% 1% 1%}
- .pawns{width:20.5%}
- .space .sp-ico{font-size:12.5px}
- .space.kind-trade .sp-ico{font-size:10.5px}
+ .space{width:20.5%;padding:1%}
+ .space .sp-ico{font-size:14px}
  .space .sp-nm{font-size:9.5px}
- .space.kind-trade .sp-nm{font-size:8.5px}
  .space .sp-sub{font-size:8.5px}
- .trade-stock{font-size:6.8px;line-height:1.2}
+ .trade-stock{font-size:7.5px;line-height:1.2}
  .pile{font-size:9px;padding:0 5px}
- .pawn{font-size:10px;border-width:2px}
- .pawns.n4 .pawn{font-size:9px}
+ .pawn{width:23px;height:23px;font-size:12px;border-width:2px}
  .hut-stacks{width:44%;bottom:2%}
  .hut-stack{gap:0;padding:1px}
  .hut-stack .hs-ico{font-size:13px}
@@ -310,12 +301,12 @@ var SPACES=[
 var SEAT_COLORS=["#c62828","#1565c0","#2e7d32","#d84315"];
 var BOT_NAMES=["小石頭","阿莓","河邊客","陶陶","獵手君","象牙妹"];
 var DIFFS=[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]];
-var SPEEDS=[["slow","慢"],["medium","中"],["fast","快"]];
-var SPEED_MS={slow:1600,medium:800,fast:320}; /* 中=原本速度，慢=2倍延遲，快=0.4倍延遲 */
+var SPEEDS=[["xslow","超慢（思考3倍）"],["slow","慢（思考2倍）"],["medium","中（思考1倍）"],["fast","快（思考0.5倍）"]];
+var SPEED_MS={xslow:800*3,slow:800*2,medium:800,fast:800*0.5}; /* 中=原本速度1倍，超慢3倍、慢2倍、快0.5倍延遲 */
 var MEM_P={easy:0.25,medium:0.55,hard:0.85,expert:1};
 var PEER_PREFIX="shi-qi-shi-dai-er-tong-ban-";
 function diffLabel(d){for(var i=0;i<DIFFS.length;i++)if(DIFFS[i][0]===d)return DIFFS[i][1];return "中等";}
-function speedLabel(v){for(var i=0;i<SPEEDS.length;i++)if(SPEEDS[i][0]===v)return SPEEDS[i][1];return "中";}
+function speedLabel(v){for(var i=0;i<SPEEDS.length;i++)if(SPEEDS[i][0]===v)return SPEEDS[i][1];return "中（思考1倍）";}
 function makeUid(){return "u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);}
 function deepCopy(o){return o==null?o:JSON.parse(JSON.stringify(o));}
 function clearLocalMarks(){C.selPay=[];C.selHut=-1;C.tradeGive="";C.tradeGet="";C.info=null;C.phaseKey="";C.noteText="";}
@@ -1242,7 +1233,6 @@ function uiJoin(){
  });
 }
 function uiSolo(){
- if(C.busy)return; /* 建房／加入連線中不可同時開快速單人 */
  var name=myName();
  cleanupPeer();clearAllGrace();stopRecovery();
  C.explicitLeave=false;C.snapshot=null;C.snapVer=-1;C.hostLeaving=false;C.banner="";
@@ -1522,7 +1512,7 @@ function rulesBodyHtml(){
  +'<h3>🎉 勝利</h3>'
  +'<p>誰先蓋好第 3 間小屋，遊戲立即結束，由他獲勝。</p>'
  +'<h3>🎒 資源保密</h3>'
- +'<p>每個人拿到什麼資源種類只有自己看得到：左邊玩家列中，自己會顯示五種資源的明細，其他人只顯示資源總數，看不到種類；遊戲紀錄裡別人也只會寫「採集到 1 個資源」或「交換了 1 個資源」，自己才看得到種類。狗狗數量、已蓋小屋和所在位置則公開。有機器人參與時，其記憶力依房間設定（簡單常忘記標記位置，專家全記得），出牌速度可選慢／中／快。</p>'
+ +'<p>每個人拿到什麼資源種類只有自己看得到：左邊玩家列中，自己會顯示五種資源的明細，其他人只顯示資源總數，看不到種類；遊戲紀錄裡別人也只會寫「採集到 1 個資源」或「交換了 1 個資源」，自己才看得到種類。狗狗數量、已蓋小屋和所在位置則公開。有機器人參與時，其記憶力依房間設定（簡單常忘記標記位置，專家全記得），出牌速度可選超慢／慢／中／快（思考3／2／1／0.5倍）。</p>'
  +'<h3>🔗 連線與接手</h3>'
  +'<p>切到其他分頁或 App 處理事情不會被踢出、也不會顯示斷線，回來會直接同步最新畫面。房主離線或離開時，由最早加入的在線真人自動接手房主，其他人不用重新加入、遊戲繼續。下一局開始時上一場的標記與選擇會全部清除。</p>';
 }
@@ -1553,7 +1543,7 @@ function renderHome(){
  +'<div class="card"><h2>加入房間／快速單人</h2>'
  +'<label class="f">房間碼</label><input class="txt" id="codeInput" maxlength="8" placeholder="輸入房間碼" style="text-transform:uppercase" oninput="C.joinCode=this.value" value="'+esc(C.joinCode)+'">'
  +'<button class="btn alt" onclick="uiJoin()" '+(C.busy?"disabled":"")+'>加入房間</button>'
- +'<button class="btn gold" onclick="uiSolo()" '+(C.busy?"disabled":"")+'>快速單人測試（機器人補滿）</button>'
+ +'<button class="btn gold" onclick="uiSolo()">快速單人測試（機器人補滿）</button>'
  +'<p class="note">快速單人會用左邊選的人數、難度與機器人速度立刻開打。切到背景不會被踢出，回來直接同步；離線太久才由機器人暫時接手座位，用同名重加入可回座。</p></div>'
  +'</div>'+rulesHtml();
 }
@@ -1672,7 +1662,9 @@ function renderGame(){
    return '<span class="scenery" style="left:'+d[1]+'%;top:'+d[2]+'%" aria-hidden="true">'+d[0]+'</span>';
   }).join("");
  var cells=SPACES.map(function(sp,idx){
-  var here=v.players.filter(function(pl){return pl.pos===idx;});
+  var pawns=v.players.map(function(pl,i){
+   return pl.pos===idx?'<span class="pawn" style="background:'+SEAT_COLORS[i]+'" title="'+esc(pl.name)+'">'+esc(pl.name.slice(0,1))+'</span>':"";
+  }).join("");
   var pick=mine&&v.phase==="chooseDest";
   var inner="";
   if(sp.kind==="gather"){
@@ -1689,17 +1681,9 @@ function renderGame(){
   }else{
    inner='<div class="sp-ico">🛖</div><div class="sp-nm">建築格</div>';
   }
-  return '<button class="space kind-'+sp.kind+(v.dest===idx&&v.phase==="move"?" dest":"")+(pick?" pickable":"")+'" style="background:'+sp.bg+';left:'+sp.x+'%;top:'+sp.y+'%" '
-  +'aria-label="'+sp.name+(here.length?"，棋子在這格："+here.map(function(pl){return esc(pl.name);}).join("、"):"")+'（點看效果）" onclick="'+(pick?"uiChooseDest("+idx+")":"uiInfo('space',"+idx+")")+'">'
-  +inner+'</button>';
- }).join("");
- /* 棋子層：每格一個與格子同心同寬的容器，棋子排在圓內下半部（格子文字已上移預留位置，不遮字） */
- var pawnLayer=SPACES.map(function(sp,idx){
-  var here=v.players.map(function(pl,i){return pl.pos===idx?{pl:pl,i:i}:null;}).filter(Boolean);
-  if(!here.length)return "";
-  return '<div class="pawns n'+here.length+'" style="left:'+sp.x+'%;top:'+sp.y+'%" aria-hidden="true">'
-  +here.map(function(h){return '<span class="pawn" style="background:'+SEAT_COLORS[h.i]+'" title="'+esc(h.pl.name)+'">'+esc(h.pl.name.slice(0,1))+'</span>';}).join("")
-  +'</div>';
+  return '<button class="space'+(v.dest===idx&&v.phase==="move"?" dest":"")+(pick?" pickable":"")+'" style="background:'+sp.bg+';left:'+sp.x+'%;top:'+sp.y+'%" '
+  +'aria-label="'+sp.name+'（點看效果）" onclick="'+(pick?"uiChooseDest("+idx+")":"uiInfo('space',"+idx+")")+'">'
+  +inner+'<span class="pawns">'+pawns+'</span></button>';
  }).join("");
  /* 左下三個區域：每區疊 5 片，最上面翻開顯示成本；買走露出下一塊，買完該區變空 */
  if(mine&&v.phase==="build"&&(C.selHut<0||!v.hutStacks[C.selHut]||!v.hutStacks[C.selHut].top)){
@@ -1717,7 +1701,7 @@ function renderGame(){
   +'<div class="hs-cost">'+st.top.map(function(c){return resById(c).icon;}).join("＋")+'</div>'
   +'<div class="hs-lab"><span class="hs-full">第 '+(i+1)+' 區 · 剩 '+st.left+' 片</span><span class="hs-short">'+(i+1)+'區·剩'+st.left+'</span></div></button>';
  }).join("")+'</div>';
- var board='<div class="main-board">'+scenery+route+cells+hutStacks+pawnLayer+'</div>';
+ var board='<div class="main-board">'+scenery+route+cells+hutStacks+'</div>';
  /* 森林標記圍外圍：上 0-3、右 4-6、下 7-10、左 11-13（照照片 4/3/4/3） */
  function tileHtml(t,i){
   if(t.up){var lab=tileLabel(t);return '<button class="tile up" aria-label="森林標記 '+(i+1)+' 已翻開 '+lab.text+'，點看效果" onclick="uiInfo(\'tile\','+i+')"><span class="ti">'+lab.icon+'</span><span class="tl">'+lab.text+'</span><span class="tn">森林 '+(i+1)+'</span></button>';}
