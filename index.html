@@ -291,7 +291,7 @@ function diffLabel(d){for(var i=0;i<DIFFS.length;i++)if(DIFFS[i][0]===d)return D
 function speedLabel(v){for(var i=0;i<SPEEDS.length;i++)if(SPEEDS[i][0]===v)return SPEEDS[i][1];return "中";}
 function makeUid(){return "u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);}
 function deepCopy(o){return o==null?o:JSON.parse(JSON.stringify(o));}
-function clearLocalMarks(){C.selSwap=[];C.selPay=[];C.selHut=-1;C.tradeGive="";C.tradeGet="";C.info=null;C.phaseKey="";C.noteText="";}
+function clearLocalMarks(){C.selPay=[];C.selHut=-1;C.tradeGive="";C.tradeGet="";C.info=null;C.phaseKey="";C.noteText="";}
 var toastTimer=null;
 function showToast(msg){C.toast=msg;render();clearTimeout(toastTimer);toastTimer=setTimeout(function(){C.toast="";render();},2400);}
 function copyText(text,okMsg){
@@ -370,7 +370,7 @@ function autoPayment(p,cost){
 /* ===== 狀態 ===== */
 var C={screen:"home",name:"",home:{pc:4,diff:"medium",speed:"medium"},isHost:false,mySeat:-1,myUid:null,code:"",joinCode:"",solo:false,
  room:null,view:null,error:"",busy:false,peer:null,conn:null,modal:null,info:null,toast:"",banner:"",
- selSwap:[],selPay:[],selHut:-1,tradeGive:"",tradeGet:"",phaseKey:"",rulesOpen:true,noteText:"",
+selPay:[],selHut:-1,tradeGive:"",tradeGet:"",phaseKey:"",rulesOpen:true,noteText:"",
  snapshot:null,snapVer:-1,hostSeat:0,epoch:0,gameSeqSeen:0,everJoined:false,joining:false,
  explicitLeave:false,hostLeaving:false,pendingFail:null,recovery:{active:false,attempt:0,timer:null,timeout:null,skip:0,token:0}};
 var H=null,conns={},botTimer=null,countTimer=null,graceTimers={};
@@ -436,7 +436,7 @@ function startGame(){
  RES.forEach(function(r){trade[r.id]=1;piles[r.id]=per-1;});
  H.G={phase:"flip",turn:Math.floor(Math.random()*pc),turnCount:1,
   piles:piles,trade:trade,dogSupply:2,forest:makeForest(),
-  hutStacks:makeHuts(),flipped:-1,dest:-1,winner:-1,log:[],lastMsg:"",
+  hutStacks:makeHuts(),flipped:-1,dest:-1,winner:-1,log:[],lastMsg:"",swapSel:[],
   players:H.seats.map(function(){return {pos:7, /* 建築格 */res:emptyRes(),dogs:0,huts:0};}),
   botMem:H.seats.map(function(){return {};})};
  H.started=true;
@@ -467,7 +467,7 @@ function rememberReveal(idx){
 function endTurn(){
  var G=H.G;
  G.turn=(G.turn+1)%H.settings.pc;G.turnCount++;
- G.phase="flip";G.flipped=-1;G.dest=-1;
+ G.phase="flip";G.flipped=-1;G.dest=-1;G.swapSel=[];
  logMsg("輪到 "+H.seats[G.turn].name+"，翻一張森林標記。");
 }
 function doFlip(seat,idx){
@@ -548,8 +548,8 @@ function afterBuildPhase(seat){
  var G=H.G;
  if(G.winner>=0)return;
  G.forest.forEach(function(t){t.up=false;});
- G.phase="swap";
- logMsg("森林標記全部蓋回。"+H.seats[seat].name+" 可以交換其中 2 張的位置（公開交換），或不交換。");
+ G.phase="swap";G.swapSel=[];
+ logMsg("森林標記全部蓋回。"+H.seats[seat].name+" 要指定兩個森林板塊，再暗自決定是否交換。");
 }
 function doBuild(seat,pay,stackIdx){
  var G=H.G,p=G.players[seat];
@@ -576,20 +576,37 @@ function doSkipBuild(seat){
  logMsg(H.seats[seat].name+" 這次不蓋小屋。");
  afterBuildPhase(seat);return true;
 }
-function doSwap(seat,a,b){
+/* 指定公開、決定保密：指定哪兩個森林板塊大家看得到（swapSel 進 view、
+   高亮公開、紀錄寫位置），但最後有沒有交換只有決定者知道——
+   是否交換不存進狀態、不進 view、紀錄不寫結果；
+   其他機器人的記憶也不跟著更新。 */
+function swapSelText(sel){return sel.map(function(i){return "森林 "+(i+1);}).join(" 和 ");}
+function doSwapSel(seat,idx){
  var G=H.G;
  if(!G||G.phase!=="swap"||seat!==G.turn)return false;
- if(a!=null&&b!=null){
-  if(a===b||a<0||b<0||a>=G.forest.length||b>=G.forest.length)return false;
+ if(!Number.isInteger(idx)||idx<0||idx>=G.forest.length)return false;
+ if(!G.swapSel)G.swapSel=[];
+ var k=G.swapSel.indexOf(idx);
+ if(k>=0)G.swapSel.splice(k,1);
+ else if(G.swapSel.length<2)G.swapSel.push(idx);
+ else return false;
+ if(G.swapSel.length===2)
+  logMsg(H.seats[seat].name+" 指定了"+swapSelText(G.swapSel)+"，正在暗自決定是否交換。");
+ return true;
+}
+function doSwap(seat,decideSwap){
+ var G=H.G;
+ if(!G||G.phase!=="swap"||seat!==G.turn)return false;
+ if(!G.swapSel||G.swapSel.length!==2)return false;
+ if(decideSwap){
+  var a=G.swapSel[0],b=G.swapSel[1];
   var t=G.forest[a];G.forest[a]=G.forest[b];G.forest[b]=t;
-  var p=MEM_P[H.settings.diff]||0.55;
-  H.seats.forEach(function(s,i){
-   if(s.control!=="bot"||Math.random()>=p)return;
-   var m=G.botMem[i],tmp=m[a];m[a]=m[b];m[b]=tmp;
+  if(H.seats[seat].control==="bot"){
+   var m=G.botMem[seat],tmp=m[a];m[a]=m[b];m[b]=tmp;
    if(m[a]==null)delete m[a];if(m[b]==null)delete m[b];
-  });
-  logMsg(H.seats[seat].name+" 交換了第 "+(a+1)+" 張和第 "+(b+1)+" 張森林標記的位置。");
- }else logMsg(H.seats[seat].name+" 不交換森林標記。");
+  }
+ }
+ logMsg(H.seats[seat].name+" 完成了森林板塊的暗自決定。");
  endTurn();return true;
 }
 function doDone(seat){
@@ -696,16 +713,20 @@ function doBotStep(seat){
   return doSkipBuild(seat);
  }
  if(G.phase==="swap"){
+  /* 機器人同樣先公開指定兩個，停一拍讓大家看到高亮，再暗自決定換不換 */
   var mem=G.botMem[seat],diff=H.settings.diff;
-  if(diff!=="easy"){
+  if(!G.swapSel||G.swapSel.length<2){
    var key=-1;
-   Object.keys(mem).forEach(function(k){if(mem[k]&&(mem[k].kind==="build"||mem[k].kind==="dog"))key=parseInt(k,10);});
-   if(key>=0&&Math.random()<(diff==="expert"?0.9:0.6)){
-    var other=Math.floor(Math.random()*G.forest.length);
-    if(other!==key)return doSwap(seat,key,other);
-   }
+   if(diff!=="easy")Object.keys(mem).forEach(function(k){if(mem[k]&&(mem[k].kind==="build"||mem[k].kind==="dog"))key=parseInt(k,10);});
+   var first=key>=0?key:Math.floor(Math.random()*G.forest.length);
+   var other=Math.floor(Math.random()*G.forest.length);
+   if(other===first)other=(other+1)%G.forest.length;
+   G.swapSel=[];
+   doSwapSel(seat,first);return doSwapSel(seat,other);
   }
-  return doSwap(seat,null,null);
+  var hasKey=G.swapSel.some(function(i){return mem[i]&&(mem[i].kind==="build"||mem[i].kind==="dog");});
+  var pSwap=hasKey?{easy:0.3,medium:0.6,hard:0.75,expert:0.9}[diff]:0.3;
+  return doSwap(seat,Math.random()<pSwap);
  }
  if(G.phase==="done")return doDone(seat);
  return false;
@@ -723,7 +744,10 @@ function scheduleBot(){
    else if(H.G.phase==="move")doMove(seat);
    else if(H.G.phase==="chooseDest")doChooseDest(seat,0);
    else if(H.G.phase==="build")doSkipBuild(seat);
-   else if(H.G.phase==="swap")doSwap(seat,null,null);
+   else if(H.G.phase==="swap"){
+    if(!H.G.swapSel||H.G.swapSel.length<2){H.G.swapSel=[];doSwapSel(seat,0);doSwapSel(seat,1);}
+    else doSwap(seat,false);
+   }
    else if(H.G.phase==="steal"){H.G.phase="done";doDone(seat);}
    else doDone(seat);
   }
@@ -738,6 +762,7 @@ function viewFor(seat){
  return {settings:H.settings,phase:G.phase,turn:G.turn,turnCount:G.turnCount,me:seat,hostSeat:H.hostSeat,epoch:H.epoch,gameSeq:H.gameSeq||0,
   piles:G.piles,trade:G.trade,dogSupply:G.dogSupply,hutStacks:G.hutStacks.map(function(st){return {top:st.length?st[0]:null,left:st.length};}),hutLeft:hutTotal(G.hutStacks),
   flipped:G.flipped,dest:G.dest,winner:G.winner,
+  swapSel:(G.swapSel||[]).slice(), /* 指定位置公開；是否交換不進 view */
   lastMsg:logTextFor(G.lastEntry||G.lastMsg,seat),
   log:G.log.slice(0,30).map(function(e){return logTextFor(e,seat);}),
   forest:G.forest.map(function(t){return t.up?{up:true,kind:t.kind,n:t.n,res:t.res}:{up:false};}),
@@ -770,7 +795,15 @@ function hostHandle(seat,d){
  else if(d.t==="steal")ok=doSteal(seat,d.target);
  else if(d.t==="build")ok=doBuild(seat,d.pay,d.stack);
  else if(d.t==="skipBuild")ok=doSkipBuild(seat);
- else if(d.t==="swap")ok=doSwap(seat,d.a,d.b);
+ else if(d.t==="swapSel")ok=doSwapSel(seat,d.idx);
+ else if(d.t==="swap"){
+  /* decide 只在這裡執行，不存進狀態、不廣播；舊版客戶端帶 a/b 時先補上公開指定 */
+  if((!H.G.swapSel||H.G.swapSel.length!==2)&&Number.isInteger(d.a)&&Number.isInteger(d.b)&&d.a!==d.b
+     &&d.a>=0&&d.b>=0&&d.a<H.G.forest.length&&d.b<H.G.forest.length){
+   H.G.swapSel=[];doSwapSel(seat,d.a);doSwapSel(seat,d.b);
+  }
+  ok=doSwap(seat,d.decide!=null?!!d.decide:(d.a!=null&&d.b!=null));
+ }
  else if(d.t==="done")ok=doDone(seat);
  else if(d.t==="again"){
   if(seat===H.hostSeat&&H.G&&H.G.phase==="gameEnd"){
@@ -1208,18 +1241,23 @@ function uiBuild(){
 }
 function uiSkipBuild(){C.selPay=[];C.selHut=-1;sendAction({t:"skipBuild"});}
 function uiSwapSel(i){
- var k=C.selSwap.indexOf(i);
- if(k>=0)C.selSwap.splice(k,1);
- else if(C.selSwap.length<2)C.selSwap.push(i);
- render();
+ if(!myTurn()||C.view.phase!=="swap")return;
+ /* 指定是公開的：先在自己畫面即時高亮，再送房主同步給全場 */
+ var sel=(C.view.swapSel||[]).slice(),k=sel.indexOf(i);
+ if(k>=0)sel.splice(k,1);
+ else if(sel.length<2)sel.push(i);
+ else return;
+ C.view.swapSel=sel;render();
+ sendAction({t:"swapSel",idx:i});
 }
 function uiSwap(){
- if(C.selSwap.length!==2)return;
- var a=C.selSwap[0],b=C.selSwap[1];C.selSwap=[];
- sendAction({t:"swap",a:a,b:b});
- if(!C.isHost)render();
+ if(!myTurn()||C.view.phase!=="swap"||(C.view.swapSel||[]).length!==2)return;
+ sendAction({t:"swap",decide:true});
 }
-function uiSkipSwap(){C.selSwap=[];sendAction({t:"swap",a:null,b:null});}
+function uiSkipSwap(){
+ if(!myTurn()||C.view.phase!=="swap"||(C.view.swapSel||[]).length!==2)return;
+ sendAction({t:"swap",decide:false});
+}
 function uiDone(){C.tradeGive="";C.tradeGet="";sendAction({t:"done"});}
 function uiAgain(){clearLocalMarks();if(C.solo){uiSolo();return;}sendAction({t:"again"});}
 function uiModal(kind){C.modal=kind;render();}
@@ -1292,7 +1330,7 @@ function uiInfo(kind,id){
   if(sp.kind==="gather"){var rr=resById(sp.res);body="採集格：停在這裡拿 1 個"+rr.name+" "+rr.icon+"；該資源被採完就拿不到。";}
   else if(sp.kind==="trade")body="交易站：可以任意次數 1 換 1 交換資源（拿自己 1 個換交易站 1 個），也可以不換直接結束回合。";
   else if(sp.kind==="dog")body="狗狗格：拿 1 隻狗狗（蓋屋可抵任一資源）；供應沒了，就從任一其他玩家那裡搶 1 隻。";
-  else body="建築格：可以付 2 個資源從三區選一間小屋蓋（狗狗可抵任一資源），也可以不蓋。回合結束時森林標記全部蓋回，並可公開交換 2 張位置。";
+  else body="建築格：可以付 2 個資源從三區選一間小屋蓋（狗狗可抵任一資源），也可以不蓋。回合結束時森林標記全部蓋回，該玩家指定兩個森林板塊（大家看得到選哪兩個），再暗自決定要不要交換，別人看不到最後有沒有交換。";
  }else if(kind==="hutstack"){
   var st=C.view?C.view.hutStacks[id]:null;
   title="🛖 第 "+(id+1)+" 區小屋";
@@ -1307,7 +1345,7 @@ function uiInfo(kind,id){
    else if(t.kind==="goods"){var gr=resById(t.res);body="貨物標記：順時針移到下一個「"+gr.place+"」格，採集 1 個"+gr.name+"。";}
    else if(t.kind==="trade")body="交易標記：順時針移到交易站，可以任意次數 1 換 1 交換資源。";
    else if(t.kind==="dog")body="狗狗標記：可以移動到版圖上任意一格，並執行那格行動。";
-   else body="建築標記：順時針移到建築格，可以蓋小屋；回合結束標記全部蓋回並可交換 2 張。";
+   else body="建築標記：順時針移到建築格，可以蓋小屋；回合結束標記全部蓋回，並指定兩個森林板塊暗自決定是否交換。";
   }else{
    title="🌲 森林標記（面朝下）";
    body="翻開後保持面朝上，大家一起記位置；有人停建築格時全部蓋回。記住骰面、貨物、交易、狗狗、建築標記各在哪裡，下次就能挑想要的。";
@@ -1362,8 +1400,8 @@ function rulesBodyHtml(){
  +'<h3>🛖 蓋小屋</h3><ul>'
  +'<li>停在建築格時，從三個區域翻開的小屋中選一間，付它的成本（2 個資源）蓋好一間；狗狗可以抵任一資源。</li>'
  +'<li>付出的資源回到對應採集格，用掉的狗狗歸還供應。買走一塊就露出該區下一塊的成本；某區 5 片買完，該區就變空、不能再從那區買。</li></ul>'
- +'<h3>🔄 停建築格：標記全蓋回、交換 2 張</h3>'
- +'<p>停在建築格的回合結束時（無論有沒有蓋小屋），所有翻開的森林標記全部蓋回面朝下；該玩家可以公開交換其中 2 張的位置，也可以不交換。之後換下一位，重新靠記憶翻標記。（若 14 張全被翻開還沒人停建築格，網頁版會全部蓋回重新記憶。）</p>'
+ +'<h3>🔄 停建築格：標記全蓋回、指定 2 張暗自決定是否交換</h3>'
+ +'<p>停在建築格的回合結束時（無論有沒有蓋小屋），所有翻開的森林標記全部蓋回面朝下；該玩家先指定兩個森林板塊——選哪兩個大家都看得到（畫面高亮、紀錄也會寫位置）——再自己暗自決定要不要交換這兩個。別人看不到最後有沒有交換，紀錄只會寫他完成了暗自決定，不寫結果。之後換下一位，重新靠記憶翻標記。（若 14 張全被翻開還沒人停建築格，網頁版會全部蓋回重新記憶。）</p>'
  +'<h3>🎉 勝利</h3>'
  +'<p>誰先蓋好第 3 間小屋，遊戲立即結束，由他獲勝。</p>'
  +'<h3>🎒 資源保密</h3>'
@@ -1466,7 +1504,15 @@ function phaseText(v){
   case "trade":return ["交易站",who+" 可以任意次數 1 換 1，換完按結束"];
   case "steal":return ["搶狗狗",who+" 從一位玩家那裡搶 1 隻狗狗"];
   case "build":return ["建築格",who+" 從三區翻開的小屋選一間，付 2 個資源蓋（狗狗可抵任一資源），或不蓋"];
-  case "swap":return ["蓋回標記",who+" 可選 2 張森林標記公開交換位置，或不交換"];
+  case "swap":{
+   var sel=v.swapSel||[];
+   if(mine)return ["指定兩個板塊",sel.length===2
+    ?"你已指定"+swapSelText(sel)+"，暗自決定要不要交換，別人看不到結果"
+    :"點選 2 張森林板塊指定（大家看得到你選哪兩個），再暗自決定是否交換"];
+   return ["暗自決定中",sel.length===2
+    ?cur+" 指定了"+swapSelText(sel)+"，正在暗自決定是否交換"
+    :cur+" 正在指定兩個森林板塊（已選 "+sel.length+" / 2）"];
+  }
   case "done":return ["回合結束",who+" 按結束回合，換下一位"];
   case "gameEnd":return ["遊戲結束",v.players[v.winner].name+" 先蓋好 3 間小屋獲勝！"];
  }
@@ -1476,7 +1522,7 @@ function renderGame(){
  var v=C.view;if(!v)return renderHome();
  if(v.gameSeq&&v.gameSeq!==C.gameSeqSeen){C.gameSeqSeen=v.gameSeq;clearLocalMarks();}
  var key=v.turn+"|"+v.phase+"|"+v.turnCount+"|"+v.flipped;
- if(C.phaseKey!==key){C.phaseKey=key;C.selSwap=[];C.selPay=[];C.selHut=-1;C.tradeGive="";C.tradeGet="";}
+ if(C.phaseKey!==key){C.phaseKey=key;C.selPay=[];C.selHut=-1;C.tradeGive="";C.tradeGet="";}
  var me=v.players[v.me],mine=myTurn(),pt=phaseText(v);
  var players=v.players.map(function(p,i){
   var total=(p.resTotal!=null?p.resTotal:(p.res?resTotal(p.res):0));
@@ -1554,8 +1600,10 @@ function renderGame(){
   if(t.up){var lab=tileLabel(t);return '<button class="tile up" aria-label="森林標記 '+(i+1)+' 已翻開 '+lab.text+'，點看效果" onclick="uiInfo(\'tile\','+i+')"><span class="ti">'+lab.icon+'</span><span class="tl">'+lab.text+'</span><span class="tn">森林 '+(i+1)+'</span></button>';}
   var pick=mine&&(v.phase==="flip"||v.phase==="swap");
   var fn=v.phase==="flip"?"uiFlip("+i+")":"uiSwapSel("+i+")";
-  return '<button class="tile'+(pick?" pickable":"")+(C.selSwap.indexOf(i)>=0?" sel":"")+'" aria-label="森林標記 '+(i+1)+'" '
-  +'onclick="'+(pick?fn:"uiInfo('tile',"+i+")")+'"><span class="ti">🌲</span><span class="tn">森林 '+(i+1)+'</span></button>';
+  var designated=v.phase==="swap"&&(v.swapSel||[]).indexOf(i)>=0; /* 指定高亮公開，全場都看得到 */
+  return '<button class="tile'+(pick?" pickable":"")+(designated?" sel":"")+'" aria-label="森林標記 '+(i+1)+(designated?"（已指定）":"")+'" '
+  +'onclick="'+(pick?fn:"uiInfo('tile',"+i+")")+'"><span class="ti">🌲</span><span class="tn">森林 '+(i+1)+'</span>'
+  +(designated?'<span class="tn">已指定</span>':"")+'</button>';
  }
  function tileRange(a,b){var o="";for(var i=a;i<=b;i++)o+=tileHtml(v.forest[i],i);return o;}
  var table='<div class="table-scene">'
@@ -1618,9 +1666,12 @@ function renderGame(){
   +'<button class="act-btn" onclick="uiBuild()" '+(payOk?"":"disabled")+'><span class="act-ico">🛖</span><span>付資源，蓋小屋<small>先蓋好 3 間獲勝</small></span></button>'
   +'<button class="act-btn" onclick="uiSkipBuild()"><span class="act-ico">↷</span><span>不蓋小屋<small>標記照樣全部蓋回</small></span></button>';
  }else if(v.phase==="swap"){
-  actions='<div class="act-panel"><div class="ap-t">🌲 交換森林標記</div><div class="note">標記已全部蓋回。點選 2 張公開交換位置（已選 '+C.selSwap.length+' / 2），或不交換。</div></div>'
-  +'<button class="act-btn" onclick="uiSwap()" '+(C.selSwap.length===2?"":"disabled")+'><span class="act-ico">🔄</span><span>確認交換這 2 張<small>公開交換位置</small></span></button>'
-  +'<button class="act-btn" onclick="uiSkipSwap()"><span class="act-ico">✓</span><span>不交換，結束回合</span></button>';
+  var selNow=v.swapSel||[];
+  actions='<div class="act-panel"><div class="ap-t">🌲 指定兩個，暗自決定是否交換</div>'
+  +'<div class="note">標記已全部蓋回。點選 2 張森林板塊指定（大家看得到你選哪兩個，再點一次取消），選好後自己決定要不要交換——別人看不到最後有沒有交換。</div>'
+  +'<div class="note" style="margin-top:8px;font-weight:900">已指定：'+(selNow.length?swapSelText(selNow):"（尚未選取）")+'（'+selNow.length+' / 2）</div></div>'
+  +'<button class="act-btn" onclick="uiSwap()" '+(selNow.length===2?"":"disabled")+'><span class="act-ico">🔄</span><span>暗自交換這 2 張<small>別人只看到你完成決定，看不到結果</small></span></button>'
+  +'<button class="act-btn" onclick="uiSkipSwap()" '+(selNow.length===2?"":"disabled")+'><span class="act-ico">✓</span><span>不交換，結束回合<small>別人只看到你完成決定，看不到結果</small></span></button>';
  }else if(v.phase==="done"){
   actions='<button class="act-btn main" onclick="uiDone()">結束回合，換下一位</button>';
  }
