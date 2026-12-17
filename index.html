@@ -52,7 +52,9 @@ input.txt:focus{outline:2px solid var(--teal)}
 .room-code{font-size:clamp(34px,8vw,52px);font-weight:900;letter-spacing:.35em;text-align:center;color:var(--gold);margin:4px 0}
 .seat{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;background:var(--soft);margin:8px 0;border:1px solid var(--line)}
 .avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55);flex:none;border:3px solid var(--ink)}
-.seat .nm{font-weight:700;font-size:17px}.seat .st{font-size:13px;color:var(--muted)}
+.seat>div:not(.avatar){min-width:0;flex:1}
+.seat .pill{flex:none;white-space:nowrap}
+.seat .nm{font-weight:700;font-size:17px;line-height:1.4;overflow-wrap:break-word;word-break:normal}.seat .st{font-size:13px;color:var(--muted);line-height:1.5;overflow-wrap:break-word}
 .pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--chip);color:var(--ink);border:1px solid var(--line)}
 .pill.ok{background:var(--okBg);color:var(--ok)}
 .pill.warn{background:var(--warnBg);color:var(--warn)}
@@ -62,8 +64,8 @@ input.txt:focus{outline:2px solid var(--teal)}
 .round-badge .r1{font-size:12px;color:var(--muted)}
 .round-badge .r2{font-size:24px;font-weight:900;line-height:1.15;color:var(--gold)}
 .phase-bar{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 18px;display:flex;align-items:center;gap:16px;min-width:0;box-shadow:0 6px 18px var(--shadow)}
-.phase-bar .ph{font-size:21px;font-weight:900;color:var(--gold)}
-.phase-bar .ds{font-size:13.5px;color:var(--ink);line-height:1.55;overflow-wrap:anywhere}
+.phase-bar .ph{font-size:21px;font-weight:900;color:var(--gold);flex:none;white-space:nowrap}
+.phase-bar .ds{font-size:13.5px;color:var(--ink);line-height:1.55;min-width:0;overflow-wrap:break-word;word-break:normal}
 .game-grid{display:grid;grid-template-columns:248px minmax(0,1fr) 232px;gap:14px;align-items:start}.game-grid>*{min-width:0}
 .players{display:flex;flex-direction:column;gap:10px}
 .prow{background:transparent;border:2px solid transparent;border-radius:18px;padding:8px 10px}
@@ -71,17 +73,18 @@ input.txt:focus{outline:2px solid var(--teal)}
 .prow.turn .score-pill{border-color:var(--goldBg);box-shadow:0 0 0 3px rgba(255,201,77,.75)}
 .prow.turn{background:var(--turnBg);border-color:var(--gold);box-shadow:0 6px 18px var(--shadow)}
 .prow .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.prow .nm{font-weight:900;font-size:16px;margin:5px 0 0 52px;color:var(--ink);overflow-wrap:anywhere}
-.prow .sub{font-size:12.5px;color:var(--muted);margin:3px 0 0 52px;line-height:1.75;overflow-wrap:anywhere}
+.prow .nm{font-weight:900;font-size:16px;line-height:1.45;margin:5px 0 0 52px;color:var(--ink);overflow-wrap:break-word;word-break:normal}
+.prow .sub{font-size:12.5px;color:var(--muted);margin:3px 0 0 52px;line-height:1.75;overflow-wrap:break-word;word-break:normal}
 .score-pill{background:#111111;border:2px solid var(--line);border-radius:999px;padding:7px 16px;font-weight:900;font-size:17px;color:#ffffff;white-space:nowrap}
 .score-pill small{color:#e5e5e5;font-weight:500}
 .res-mini{display:inline-flex;align-items:center;gap:2px;margin-right:5px;font-weight:800}
 .res-hidden{display:inline-flex;align-items:center;gap:4px;margin-right:5px;font-weight:800;color:var(--ink);background:var(--chip);border:1px dashed var(--line);border-radius:999px;padding:1px 9px}
+.pstat{white-space:nowrap}
 .board-card{background:repeating-linear-gradient(90deg,#dcb984 0 54px,#d3ad72 54px 56px),linear-gradient(180deg,#e3c28d,#cfa873);border:1px solid #8a6535;border-radius:20px;padding:14px;box-shadow:0 12px 32px var(--shadow);color:#3a2a16}
 .board-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .board-head .bt{font-weight:900;font-size:18px;color:#5b3a12}
 .board-head .pill{background:rgba(70,45,15,.85);color:#ffe9bd}
-.msg{background:#fff8e7;color:#1c1917;border-radius:16px;padding:8px 16px;font-size:14.5px;font-weight:700;text-align:center;margin:0 auto 12px;max-width:680px;box-shadow:0 2px 8px rgba(90,60,20,.25)}
+.msg{background:#fff8e7;color:#1c1917;border-radius:16px;padding:8px 16px;font-size:14.5px;font-weight:700;line-height:1.55;text-align:center;margin:0 auto 12px;max-width:680px;box-shadow:0 2px 8px rgba(90,60,20,.25);overflow-wrap:break-word;word-break:normal}
 /* 桌上攤開的版圖：森林圓板塊圍在外圍（上4 下4 左3 右3），中央橫式板圖 */
 .table-scene{--ftile:clamp(44px,9vw,66px);--fcol:calc(var(--ftile)*.74);display:grid;grid-template-columns:var(--fcol) minmax(0,1fr) var(--fcol);grid-template-rows:var(--fcol) auto var(--fcol);grid-template-areas:". ftop ." "fleft board fright" ". fbot .";padding:calc(var(--ftile)*.16);container-type:inline-size}
 .forest-row{display:flex;justify-content:space-around;align-items:center}
@@ -139,20 +142,21 @@ button.hut-stack{font-family:inherit}
 .tile.sel{border-color:var(--coral);box-shadow:0 0 0 4px rgba(255,138,92,.75)}
 .tile:disabled{cursor:default;opacity:1}
 .actions{display:flex;flex-direction:column;gap:10px}
-.act-btn{min-height:66px;border-radius:999px;background:var(--panel);color:var(--ink);font-weight:900;font-size:17px;padding:10px 18px;border:3px solid var(--gold);text-align:left;display:flex;align-items:center;gap:12px;width:100%;box-shadow:0 6px 16px var(--shadow);overflow-wrap:anywhere}
+.act-btn{min-height:66px;border-radius:999px;background:var(--panel);color:var(--ink);font-weight:900;font-size:17px;padding:10px 18px;border:3px solid var(--gold);text-align:left;display:flex;align-items:center;gap:12px;width:100%;box-shadow:0 6px 16px var(--shadow);overflow-wrap:break-word;word-break:normal}
+.act-btn>span{min-width:0;line-height:1.45}
 .act-btn small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
 .act-btn:disabled{opacity:.65;cursor:not-allowed}
 .act-btn.main{background:var(--goldBg);color:#111111;justify-content:center;text-align:center;font-size:18px}
 .act-btn.danger{background:var(--chip);color:var(--ink);border-color:var(--line);justify-content:center;min-height:48px;font-size:15px}
 .act-ico{width:38px;height:38px;border-radius:10px;background:#7a4d00;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
 .act-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
-.act-panel .ap-t{font-weight:900;color:var(--gold);margin-bottom:8px;font-size:15px}
+.act-panel .ap-t{font-weight:900;color:var(--gold);margin-bottom:8px;font-size:15px;line-height:1.5;overflow-wrap:break-word;word-break:normal}
 .chip-row{display:flex;gap:7px;flex-wrap:wrap}
 .chip{min-height:44px;min-width:52px;padding:7px 10px;border-radius:999px;background:var(--chip);color:var(--ink);font-weight:900;font-size:14px;border:2px solid var(--line)}
 .chip.on{background:var(--goldBg);color:#111111;border-color:#7c4d00}
 .chip:disabled{opacity:.6;cursor:not-allowed}
 .bottom-area{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 10px 28px var(--shadow)}
-.bottom-head{font-weight:900;font-size:18px;margin-bottom:12px;text-align:center;color:var(--ink);overflow-wrap:anywhere}
+.bottom-head{font-weight:900;font-size:18px;line-height:1.5;margin-bottom:12px;text-align:center;color:var(--ink);overflow-wrap:break-word;word-break:normal}
 .camp{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
 .res-big{flex:1 1 110px;min-height:128px;background:rgba(255,255,255,.1);border:3px solid var(--ink);border-radius:18px;padding:12px 8px;text-align:center;color:#ffffff;font-family:inherit;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.35)}
 .res-big .ri{font-size:46px;line-height:1.2;text-shadow:0 2px 4px rgba(0,0,0,.4)}
@@ -161,7 +165,8 @@ button.hut-stack{font-family:inherit}
 .log{margin-top:14px;background:var(--panel);color:var(--ink);overflow-wrap:anywhere;border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:14px;line-height:1.8;max-height:190px;overflow:auto}
 .log .lt{font-weight:900;color:var(--gold)}
 .result-table{width:100%;border-collapse:collapse;font-size:15px}
-.result-table th,.result-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.result-table th,.result-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:break-word;word-break:normal;white-space:nowrap}
+.result-table th:first-child,.result-table td:first-child{min-width:72px;white-space:normal;line-height:1.45}
 .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;z-index:70;padding:18px}
 .modal{background:var(--panel2);color:var(--ink);max-height:calc(100dvh - 36px);overflow:auto;border:1px solid var(--line);border-radius:20px;padding:22px;max-width:420px;width:100%}
 .modal h3{margin:0 0 10px;font-size:20px}
@@ -181,9 +186,9 @@ button.hut-stack{font-family:inherit}
 .copy-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 12px}
 .copy-btn{min-height:40px;padding:8px 18px;border-radius:999px;background:var(--panel);color:var(--ink);font-weight:900;font-size:15px;border:2px solid var(--gold)}
 .copy-btn:active{transform:translateY(2px)}
-button.res-mini{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-family:inherit;font-size:13px;cursor:pointer}
-.info-chip{display:inline-flex;align-items:center;gap:3px;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin:1px 2px 1px 0}
-button.res-hidden{font-family:inherit;font-size:13px;cursor:pointer}
+button.res-mini{background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.info-chip{display:inline-flex;align-items:center;gap:3px;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-family:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin:1px 2px 1px 0;white-space:nowrap}
+button.res-hidden{font-family:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
 .space{cursor:pointer}.hut-stack{cursor:pointer}
 .modal .info-body{line-height:1.75;font-size:15.5px;color:var(--ink)}
 .modal .btn{margin-top:16px}
@@ -193,15 +198,18 @@ button.res-hidden{font-family:inherit;font-size:13px;cursor:pointer}
 }
 @media(max-width:1020px){
  .game-grid{grid-template-columns:1fr}
- .players{flex-direction:row;flex-wrap:wrap}
- .prow{flex:1 1 46%;min-width:0;padding:6px 8px}
+ /* 手機玩家列：一列夠寬，名字與資訊橫向排，不擠成直排（窄螢幕自動一列一位） */
+ .players{flex-direction:row;flex-wrap:wrap;gap:8px}
+ .prow{flex:1 1 260px;min-width:min(260px,100%);padding:8px 10px}
+ .prow .top{flex-wrap:nowrap}
  .prow .nm,.prow .sub{margin-left:0}
  .phase-bar{flex-direction:column;align-items:flex-start;gap:3px}
  .res-big{flex:1 1 28%;min-height:108px}
- .score-pill{font-size:12px;padding:4px 8px}
- .prow .nm{font-size:14px}
+ .score-pill{font-size:13px;padding:5px 10px}
+ .prow .nm{font-size:15.5px}
+ .prow .sub{font-size:13px}
  .actions{flex-direction:row;flex-wrap:wrap}
- .actions .act-btn{flex:1 1 150px}
+ .actions .act-btn{flex:1 1 230px;min-width:min(230px,100%)}
  .actions .act-panel{flex:1 1 100%}
  .board-card{padding:9px}
  .msg{font-size:13.5px;padding:7px 12px}
@@ -211,15 +219,21 @@ button.res-hidden{font-family:inherit;font-size:13px;cursor:pointer}
  .game-grid{grid-template-columns:196px minmax(0,1fr) 196px}
  .board-card,.actions,.players{order:initial}
  .players{flex-direction:column;flex-wrap:nowrap}
- .prow{flex:none;padding:6px 8px}
+ .prow{flex:none;min-width:0;padding:6px 8px}
+ .prow .nm{font-size:14px}
+ .prow .sub{font-size:12px}
  .actions{flex-direction:column;flex-wrap:nowrap}
- .actions .act-btn{flex:none}
+ .actions .act-btn{flex:none;min-width:0;font-size:15px;padding:8px 12px;gap:8px}
  .topbar{flex-wrap:nowrap}
  .phase-bar{flex-direction:row;align-items:center}
+ .phase-bar .ph{font-size:18px}
  .res-big{flex:1 1 22%;min-height:96px}
 }
 @media(max-width:560px){
  .wrap{padding-left:8px;padding-right:8px}
+ .prow{flex-basis:100%}
+ .seat{gap:10px;padding:10px}
+ .seat .nm{font-size:16px}
  .table-scene{--ftile:42px;--fcol:28px;padding:7px}
  .main-board{aspect-ratio:1/1.08}
  .space{width:20.5%;padding:1%}
@@ -1477,7 +1491,7 @@ function renderGame(){
   +'<div class="sub">'+resLine
   +'<button class="info-chip" onclick="uiInfo(\'dog\')">🐶×'+p.dogs+'</button>'
   +'<button class="info-chip" onclick="uiInfo(\'space\','+p.pos+')">在「'+SPACES[p.pos].name+'」</button>'
-  +(p.isBot?"機器人":p.connected?"已連線":"暫時離線（機器人接手）")+'</div></div>';
+  +'<span class="pstat">'+(p.isBot?"機器人":p.connected?"已連線":"暫時離線（機器人接手）")+'</span></div></div>';
  }).join("");
  /* 箭頭路徑：依 SPACES 順序連到下一格（viewBox 100x75 對應板圖 4:3） */
  var route='<svg class="route-svg" viewBox="0 0 100 75" preserveAspectRatio="none" aria-hidden="true">'
