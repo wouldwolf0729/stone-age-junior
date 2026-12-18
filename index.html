@@ -101,22 +101,27 @@ input.txt:focus{outline:2px solid var(--teal)}
   linear-gradient(135deg,#79b06a 0%,#cdb877 46%,#8fb8c9 100%)}
 .scenery{position:absolute;pointer-events:none;opacity:.55;font-size:clamp(15px,3.4cqw,26px);line-height:1;transform:translate(-50%,-50%)}
 .route-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.space{position:absolute;transform:translate(-50%,-50%);width:18.5%;aspect-ratio:1;border-radius:50%;padding:2% 1%;border:3px solid #6b4a2a;color:#2c2114;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 4px 10px rgba(50,35,10,.4);z-index:3}
+.space{position:absolute;transform:translate(-50%,-50%);width:18.5%;aspect-ratio:1;border-radius:50%;padding:.8% 1% 1%;border:3px solid #6b4a2a;color:#2c2114;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),0 4px 10px rgba(50,35,10,.4);z-index:3}
 .space:disabled{opacity:1;cursor:default}
-.space .sp-ico{font-size:clamp(17px,4.6cqw,32px);line-height:1.08}
-.space .sp-nm{font-weight:900;font-size:clamp(10px,2.5cqw,15px);line-height:1.2;white-space:nowrap}
-.space .sp-sub{font-size:clamp(9px,2.1cqw,12.5px);font-weight:900;line-height:1.25;white-space:nowrap}
+.space .sp-ico{font-size:clamp(15px,3.6cqw,27px);line-height:1.08}
+.space.kind-trade .sp-ico{font-size:clamp(13px,2.9cqw,22px)}
+.space .sp-nm{font-weight:900;font-size:clamp(10px,2.2cqw,14px);line-height:1.2;white-space:nowrap}
+.space .sp-sub{font-size:clamp(9px,1.8cqw,11.5px);font-weight:900;line-height:1.25;white-space:nowrap}
 .space .trade-icons{font-size:clamp(9px,2.4cqw,15px);line-height:1.25;letter-spacing:0;white-space:nowrap}
 .space.dest{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,201,77,.75),0 0 22px rgba(255,201,77,.8)}
 .space.pickable{cursor:pointer;border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.65),0 4px 10px rgba(50,35,10,.4)}
 .space.pickable:hover{filter:brightness(1.1)}
 .pile{position:absolute;top:-8%;right:-6%;background:#fff8e7;border:2px solid #6b4a2a;border-radius:999px;padding:1px 7px;font-size:clamp(10px,2.2cqw,13px);font-weight:900;white-space:nowrap;box-shadow:0 2px 6px rgba(50,35,10,.35);pointer-events:none;z-index:4}
 .pile.left{right:auto;left:-6%}
-.trade-stock{display:block;font-size:clamp(8px,1.9cqw,11.5px);font-weight:900;line-height:1.35;white-space:normal;pointer-events:none}
+.trade-stock{display:block;font-size:clamp(8px,1.55cqw,10.5px);font-weight:900;line-height:1.25;white-space:normal;pointer-events:none}
 .dog-slots{position:absolute;left:1.5%;top:40%;display:flex;flex-direction:column;gap:6px;z-index:2}
 .dog-slot{width:clamp(26px,6cqw,42px);aspect-ratio:1.25;border:2px dashed rgba(255,248,231,.9);border-radius:8px;background:rgba(40,55,75,.35);display:flex;align-items:center;justify-content:center;font-size:clamp(14px,3.4cqw,22px)}
-.pawns{position:absolute;left:50%;bottom:-36%;transform:translateX(-50%);display:flex;justify-content:center;gap:3px;flex-wrap:nowrap;pointer-events:none;z-index:5}
-.pawn{width:clamp(23px,4.8cqw,32px);height:clamp(23px,4.8cqw,32px);border-radius:50% 50% 46% 46%;color:#fff;font-weight:900;font-size:clamp(12px,2.6cqw,17px);display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);flex:none}
+/* 棋子獨立一層（不在格子按鈕裡）：與格子同心同寬、落在圓內下半部，層級高於所有版圖按鈕與小屋疊，永遠看得見；不擋點擊 */
+.pawns{position:absolute;transform:translate(-50%,-50%);width:18.5%;aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center;flex-wrap:nowrap;pointer-events:none;z-index:12}
+.pawn{width:29%;aspect-ratio:1;margin:0 .8% 3.5%;border-radius:50% 50% 46% 46%;color:#fff;font-weight:900;font-size:clamp(10px,2.3cqw,16px);line-height:1;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);flex:none}
+.pawns.n2 .pawn{width:26%}
+.pawns.n3 .pawn{width:24.5%}
+.pawns.n4 .pawn{width:23%;font-size:clamp(9px,2cqw,14px)}
 .hut-stacks{position:absolute;left:2%;bottom:3%;width:36%;display:flex;gap:3.5%;z-index:4}
 .hut-stack{flex:1;min-width:0;aspect-ratio:.86;background:linear-gradient(180deg,#f3cf8e,#dfa95c);border:3px solid #6b4a2a;border-radius:10px 10px 6px 6px;box-shadow:3px 3px 0 #b98a4e,6px 6px 0 #966f3a,0 6px 12px rgba(50,35,10,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;text-align:center;color:#4a2f00}
 .hut-stack .hs-ico{font-size:clamp(15px,3.8cqw,27px);line-height:1.05}
@@ -210,67 +215,156 @@ button.res-hidden{font-family:inherit;font-size:13px;cursor:pointer;white-space:
 .space{cursor:pointer}.hut-stack{cursor:pointer}
 .modal .info-body{line-height:1.75;font-size:15.5px;color:var(--ink)}
 .modal .btn{margin-top:16px}
+/* 手機／平板：縮小版電腦牌桌——左窄玩家列、中央版圖、右行動欄、底部自己資源，同屏看完，不再上下堆大卡 */
 @media(max-width:1020px){
- .board-card{order:1}.actions{order:2}.players{order:3}
- .topbar{flex-wrap:wrap}.phase-bar{flex:1 1 220px}
-}
-@media(max-width:1020px){
- .game-grid{grid-template-columns:1fr}
- /* 手機玩家列：一列夠寬，名字與資訊橫向排，不擠成直排（窄螢幕自動一列一位） */
- .players{flex-direction:row;flex-wrap:wrap;gap:8px}
- .prow{flex:1 1 260px;min-width:min(260px,100%);padding:8px 10px}
- .prow .top{flex-wrap:nowrap}
- .prow .nm,.prow .sub{margin-left:0}
- .phase-bar{flex-direction:column;align-items:flex-start;gap:3px}
- .res-big{flex:1 1 28%;min-height:108px}
- .score-pill{font-size:13px;padding:5px 10px}
- .prow .nm{font-size:15.5px}
- .prow .sub{font-size:13px}
- .actions{flex-direction:row;flex-wrap:wrap}
- .actions .act-btn{flex:1 1 230px;min-width:min(230px,100%)}
- .actions .act-panel{flex:1 1 100%}
- .board-card{padding:9px}
- .msg{font-size:13.5px;padding:7px 12px}
-}
-@media(max-width:1020px) and (orientation:landscape) and (max-height:520px){
- .wrap{padding:8px 10px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
- .game-grid{grid-template-columns:196px minmax(0,1fr) 196px}
- .board-card,.actions,.players{order:initial}
- .players{flex-direction:column;flex-wrap:nowrap}
- .prow{flex:none;min-width:0;padding:6px 8px}
- .prow .nm{font-size:14px}
- .prow .sub{font-size:12px}
- .actions{flex-direction:column;flex-wrap:nowrap}
- .actions .act-btn{flex:none;min-width:0;font-size:15px;padding:8px 12px;gap:8px}
- .topbar{flex-wrap:nowrap}
- .phase-bar{flex-direction:row;align-items:center}
- .phase-bar .ph{font-size:18px}
- .res-big{flex:1 1 22%;min-height:96px}
-}
-@media(max-width:560px){
- .wrap{padding-left:8px;padding-right:8px}
- .prow{flex-basis:100%}
- .seat{gap:10px;padding:10px}
- .seat .nm{font-size:16px}
- .table-scene{--ftile:42px;--fcol:28px;padding:7px}
- .main-board{aspect-ratio:1/1.08}
- .space{width:20.5%;padding:1%}
+ .wrap{padding:8px 8px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .top-actions{gap:5px;margin-bottom:6px}
+ .top-actions button{min-height:30px;padding:4px 10px;font-size:11.5px}
+ .topbar{gap:6px;margin-bottom:6px;flex-wrap:nowrap}
+ .round-badge{padding:4px 10px;border-radius:12px}
+ .round-badge .r1{font-size:10.5px}
+ .round-badge .r2{font-size:19px}
+ .phase-bar{flex:1 1 auto;padding:6px 11px;border-radius:12px;gap:9px;flex-direction:row;align-items:center}
+ .phase-bar .ph{font-size:16.5px}
+ .phase-bar .ds{font-size:11.5px;line-height:1.45}
+ .last-action{gap:6px;padding:6px 9px;margin-bottom:6px;border-radius:12px;font-size:12px;line-height:1.5}
+ .last-action .la-label{font-size:11px;padding:1px 8px}
+ .last-action .la-text{flex:1 1 150px}
+ .game-grid{grid-template-columns:148px minmax(0,1fr) 146px;gap:8px}
+ .players{flex-direction:column;flex-wrap:nowrap;gap:6px;order:initial}
+ .prow{flex:none;min-width:0;padding:6px 7px;border-radius:13px}
+ .prow .top{flex-wrap:nowrap;gap:6px}
+ .prow .avatar{width:30px!important;height:30px!important;font-size:14px!important;border-width:2px}
+ .score-pill{font-size:12px;padding:4px 8px}
+ .prow .nm{margin:4px 0 0;font-size:13.5px;line-height:1.4;white-space:normal;word-break:normal;overflow-wrap:break-word}
+ .prow .sub{margin:2px 0 0;font-size:11px;line-height:1.6;white-space:normal;word-break:normal;overflow-wrap:break-word}
+ .prow .sub button.res-mini,.prow .sub .info-chip{font-size:10.5px;padding:1px 6px;margin:1px 2px 1px 0}
+ button.res-hidden{white-space:normal;text-align:left;line-height:1.4;font-size:10.5px;padding:1px 7px}
+ .board-card{order:initial;padding:8px;border-radius:15px}
+ .board-head{margin-bottom:6px;gap:5px}
+ .board-head .bt{font-size:13.5px}
+ .board-head .pill{font-size:11px;padding:2px 8px}
+ .msg{font-size:12px;padding:5px 9px;margin-bottom:6px;border-radius:11px}
+ .table-scene{--ftile:46px;--fcol:32px;padding:5px}
+ .main-board{aspect-ratio:4/3}
+ .space{width:18%;border-width:2px}
+ .pawns{width:18%}
  .space .sp-ico{font-size:14px}
+ .space.kind-trade .sp-ico{font-size:12px}
  .space .sp-nm{font-size:9.5px}
  .space .sp-sub{font-size:8.5px}
- .trade-stock{font-size:7.5px;line-height:1.2}
+ .trade-stock{font-size:7.5px}
  .pile{font-size:9px;padding:0 5px}
- .pawn{width:23px;height:23px;font-size:12px;border-width:2px}
- .hut-stacks{width:44%;bottom:2%}
- .hut-stack{gap:0;padding:1px}
- .hut-stack .hs-ico{font-size:13px}
- .hut-stack .hs-cost{font-size:11px;line-height:1.15}
- .hut-stack .hs-lab{font-size:8px}
+ .pawn{font-size:10px;border-width:2px}
+ .hut-stacks{width:42%;bottom:2.5%}
+ .hut-stack{gap:0;padding:1px;border-width:2px;aspect-ratio:auto;height:46px;overflow:hidden}
+ .hut-stack .hs-cost{white-space:nowrap}
+ .hut-stack .hs-lab{white-space:nowrap}
+ .hut-stack .hs-ico{font-size:14px}
+ .hut-stack .hs-cost{font-size:11.5px;line-height:1.15;white-space:normal}
+ .hut-stack .hs-lab{font-size:8.5px}
  .hut-stack .hs-full{display:none}
  .hut-stack .hs-short{display:inline}
- .tile .ti{font-size:14px}.tile .tl{font-size:9px}.tile .tn{font-size:8px}
- .hut-stack .hs-cost{white-space:normal}
- .board-head .bt{font-size:16px}
+ .tile{border-width:2px}
+ .tile .ti{font-size:15px}.tile .tl{font-size:8.5px}.tile .tn{font-size:7.5px}
+ .forest-title{font-size:11px;margin-top:4px}
+ .actions{order:initial;flex-direction:column;flex-wrap:nowrap;gap:7px}
+ .actions .act-btn{flex:none;min-width:0;min-height:50px;font-size:13.5px;padding:8px 10px;gap:7px;border-width:2px;border-radius:18px}
+ .act-btn small{font-size:10.5px;line-height:1.4}
+ .act-btn.main{font-size:14.5px}
+ .act-ico{width:27px;height:27px;font-size:14px;border-radius:8px}
+ .act-panel{padding:9px;border-radius:13px}
+ .act-panel .ap-t{font-size:13.5px;margin-bottom:5px}
+ .act-panel .note{font-size:11.5px;line-height:1.55}
+ .chip-row{gap:5px}
+ .chip{min-height:38px;min-width:0;padding:5px 8px;font-size:12px}
+ .result-table{font-size:11px}
+ .result-table th,.result-table td{padding:4px 3px;white-space:normal}
+ .result-table th:first-child,.result-table td:first-child{min-width:0}
+ .bottom-area{margin-top:8px;padding:10px;border-radius:16px}
+ .bottom-head{font-size:13.5px;margin-bottom:7px}
+ .camp{gap:6px}
+ .res-big{flex:1 1 12%;min-width:0;min-height:78px;padding:7px 2px;border-width:2px;border-radius:13px}
+ .res-big .ri{font-size:27px;line-height:1.15}
+ .res-big .rn{font-size:12px}
+ .res-big .rc{font-size:15px;padding:1px 9px;margin-top:3px}
+ .camp>.res-big:last-child{flex:1 1 100%!important;min-height:0;padding:6px 8px}
+ .camp>.res-big:last-child .ri{display:none}
+ .camp>.res-big:last-child .rc{font-size:12.5px!important;line-height:1.55!important}
+ .chat,.my-note,.log{margin-top:10px;padding:11px 12px}
+}
+@media(max-width:1020px) and (orientation:landscape) and (max-height:520px){
+ .game-grid{grid-template-columns:172px minmax(0,1fr) 172px}
+ .table-scene{--ftile:44px;--fcol:31px}
+ .prow .nm{font-size:13px}
+ .res-big{min-height:70px}
+}
+/* 手機直式：同一張牌桌再縮一號，左玩家／中央版圖／右行動同屏 */
+@media(max-width:560px){
+ .wrap{padding-left:6px;padding-right:6px}
+ .game-grid{grid-template-columns:96px minmax(0,1fr) 74px;gap:5px}
+ .phase-bar{padding:5px 8px;gap:7px}
+ .phase-bar .ph{font-size:14px}
+ .phase-bar .ds{font-size:10px;line-height:1.4}
+ .round-badge{padding:3px 6px}
+ .round-badge .r2{font-size:16px}
+ .last-action{font-size:11.5px;padding:5px 8px}
+ .players{gap:5px}
+ .prow{padding:4px 5px;border-radius:11px}
+ .prow .avatar{width:22px!important;height:22px!important;font-size:11px!important}
+ .score-pill{font-size:10px;padding:2px 5px}
+ .prow .nm{font-size:11.5px;margin-top:2px;line-height:1.35}
+ .prow .sub{font-size:9.5px;line-height:1.5;margin-top:1px}
+ .prow .sub button.res-mini,.prow .sub .info-chip,button.res-hidden{font-size:9px;padding:0 4px;margin:0 2px 1px 0}
+ /* 自己的五種資源明細在底部營地大圖顯示，左列不重複佔高 */
+ .prow.me .sub button.res-mini{display:none}
+ .board-card{padding:6px;border-radius:13px}
+ .board-head{margin-bottom:4px}
+ .board-head .bt{font-size:11px;white-space:nowrap}
+ .board-head .pill{display:none}
+ .msg{font-size:10.5px;padding:4px 6px;margin-bottom:4px}
+ .table-scene{--ftile:30px;--fcol:19px;padding:2px}
+ .space{width:17.5%}
+ .pawns{width:23%}
+ .space .sp-ico{font-size:11px;line-height:1.05}
+ .space.kind-trade .sp-ico{font-size:10px}
+ .space .sp-nm{font-size:7.5px}
+ .space .sp-sub{display:none}
+ .trade-stock{display:none}
+ .pile{font-size:8px;padding:0 4px;top:-14%;right:-24%}
+ .pile.left{left:-24%}
+ .pawn{width:34%;font-size:7.5px;border-width:1.5px;margin-bottom:1%}
+ .pawns.n2 .pawn{width:32%}
+ .pawns.n3 .pawn{width:30%}
+ .pawns.n4 .pawn{width:28%;font-size:7px}
+ .scenery{font-size:11px}
+ .hut-stacks{width:48%;bottom:2%}
+ .hut-stack{height:35px}
+ .hut-stack .hs-ico{font-size:10px;line-height:1.05}
+ .hut-stack .hs-cost{font-size:8.5px;letter-spacing:-.5px}
+ .hut-stack .hs-lab{font-size:6.5px}
+ .tile .ti{font-size:12px}.tile .tl{font-size:7px}.tile .tn{font-size:6.5px}
+ .forest-title{display:none}
+ .actions .act-btn{min-height:44px;font-size:12px;padding:6px 7px;gap:4px;border-radius:14px}
+ .act-btn small{font-size:9px}
+ .act-btn.main{font-size:12.5px}
+ .act-ico{width:21px;height:21px;font-size:11px;border-radius:6px}
+ .act-panel{padding:7px}
+ .act-panel .ap-t{font-size:12px}
+ .act-panel .note{font-size:10px;line-height:1.5}
+ .chip{min-height:32px;padding:3px 5px;font-size:10.5px}
+ .bottom-area{padding:8px}
+ .bottom-head{font-size:11.5px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .camp{gap:5px}
+ .res-big{min-height:58px;padding:5px 1px}
+ .res-big .ri{font-size:20px;line-height:1.1}
+ .res-big .rn{font-size:10px;white-space:nowrap}
+ .res-big .rc{font-size:12.5px;padding:0 6px;white-space:nowrap;margin-top:2px}
+ /* 三區小屋成本在版圖左下與行動欄都有，手機底部不重複佔高 */
+ .camp>.res-big:last-child{display:none}
+ .seat{gap:10px;padding:10px}
+ .seat .nm{font-size:16px}
+ .seg button{min-width:52px}
 }
 </style>
 </head>
@@ -301,8 +395,8 @@ var SPACES=[
 var SEAT_COLORS=["#c62828","#1565c0","#2e7d32","#d84315"];
 var BOT_NAMES=["小石頭","阿莓","河邊客","陶陶","獵手君","象牙妹"];
 var DIFFS=[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]];
-var SPEEDS=[["xslow","超慢"],["slow","慢"],["medium","中"],["fast","快"]];
-var SPEED_MS={xslow:800*6,slow:800*4,medium:800*2,fast:800*1}; /* 超慢6、慢4、中2、快1 */
+var SPEEDS=[["ultraslow","超慢"],["slow","慢"],["medium","中"],["fast","快"]];
+var SPEED_MS={ultraslow:6000,slow:4000,medium:2000,fast:1000}; /* 機器人每步間隔：超慢6秒／慢4秒／中2秒／快1秒 */
 var MEM_P={easy:0.25,medium:0.55,hard:0.85,expert:1};
 var PEER_PREFIX="shi-qi-shi-dai-er-tong-ban-";
 function diffLabel(d){for(var i=0;i<DIFFS.length;i++)if(DIFFS[i][0]===d)return DIFFS[i][1];return "中等";}
@@ -801,7 +895,7 @@ function scheduleBot(){
    else doDone(seat);
   }
   broadcastAll();scheduleBot();
- },SPEED_MS[H.settings.speed]||1600);
+ },SPEED_MS[H.settings.speed]||2000);
 }
 function viewFor(seat){
  var G=H.G;
@@ -1233,6 +1327,7 @@ function uiJoin(){
  });
 }
 function uiSolo(){
+ if(C.busy)return; /* 建房／加入連線中不可同時開快速單人 */
  var name=myName();
  cleanupPeer();clearAllGrace();stopRecovery();
  C.explicitLeave=false;C.snapshot=null;C.snapVer=-1;C.hostLeaving=false;C.banner="";
@@ -1543,7 +1638,7 @@ function renderHome(){
  +'<div class="card"><h2>加入房間／快速單人</h2>'
  +'<label class="f">房間碼</label><input class="txt" id="codeInput" maxlength="8" placeholder="輸入房間碼" style="text-transform:uppercase" oninput="C.joinCode=this.value" value="'+esc(C.joinCode)+'">'
  +'<button class="btn alt" onclick="uiJoin()" '+(C.busy?"disabled":"")+'>加入房間</button>'
- +'<button class="btn gold" onclick="uiSolo()">快速單人測試（機器人補滿）</button>'
+ +'<button class="btn gold" onclick="uiSolo()" '+(C.busy?"disabled":"")+'>快速單人測試（機器人補滿）</button>'
  +'<p class="note">快速單人會用左邊選的人數、難度與機器人速度立刻開打。切到背景不會被踢出，回來直接同步；離線太久才由機器人暫時接手座位，用同名重加入可回座。</p></div>'
  +'</div>'+rulesHtml();
 }
@@ -1662,9 +1757,7 @@ function renderGame(){
    return '<span class="scenery" style="left:'+d[1]+'%;top:'+d[2]+'%" aria-hidden="true">'+d[0]+'</span>';
   }).join("");
  var cells=SPACES.map(function(sp,idx){
-  var pawns=v.players.map(function(pl,i){
-   return pl.pos===idx?'<span class="pawn" style="background:'+SEAT_COLORS[i]+'" title="'+esc(pl.name)+'">'+esc(pl.name.slice(0,1))+'</span>':"";
-  }).join("");
+  var here=v.players.filter(function(pl){return pl.pos===idx;});
   var pick=mine&&v.phase==="chooseDest";
   var inner="";
   if(sp.kind==="gather"){
@@ -1681,9 +1774,17 @@ function renderGame(){
   }else{
    inner='<div class="sp-ico">🛖</div><div class="sp-nm">建築格</div>';
   }
-  return '<button class="space'+(v.dest===idx&&v.phase==="move"?" dest":"")+(pick?" pickable":"")+'" style="background:'+sp.bg+';left:'+sp.x+'%;top:'+sp.y+'%" '
-  +'aria-label="'+sp.name+'（點看效果）" onclick="'+(pick?"uiChooseDest("+idx+")":"uiInfo('space',"+idx+")")+'">'
-  +inner+'<span class="pawns">'+pawns+'</span></button>';
+  return '<button class="space kind-'+sp.kind+(v.dest===idx&&v.phase==="move"?" dest":"")+(pick?" pickable":"")+'" style="background:'+sp.bg+';left:'+sp.x+'%;top:'+sp.y+'%" '
+  +'aria-label="'+sp.name+(here.length?"，棋子在這格："+here.map(function(pl){return esc(pl.name);}).join("、"):"")+'（點看效果）" onclick="'+(pick?"uiChooseDest("+idx+")":"uiInfo('space',"+idx+")")+'">'
+  +inner+'</button>';
+ }).join("");
+ /* 棋子層：每格一個與格子同心同寬的容器，棋子排在圓內下半部（格子文字已上移預留位置，不遮字） */
+ var pawnLayer=SPACES.map(function(sp,idx){
+  var here=v.players.map(function(pl,i){return pl.pos===idx?{pl:pl,i:i}:null;}).filter(Boolean);
+  if(!here.length)return "";
+  return '<div class="pawns n'+here.length+'" style="left:'+sp.x+'%;top:'+sp.y+'%" aria-hidden="true">'
+  +here.map(function(h){return '<span class="pawn" style="background:'+SEAT_COLORS[h.i]+'" title="'+esc(h.pl.name)+'">'+esc(h.pl.name.slice(0,1))+'</span>';}).join("")
+  +'</div>';
  }).join("");
  /* 左下三個區域：每區疊 5 片，最上面翻開顯示成本；買走露出下一塊，買完該區變空 */
  if(mine&&v.phase==="build"&&(C.selHut<0||!v.hutStacks[C.selHut]||!v.hutStacks[C.selHut].top)){
@@ -1701,7 +1802,7 @@ function renderGame(){
   +'<div class="hs-cost">'+st.top.map(function(c){return resById(c).icon;}).join("＋")+'</div>'
   +'<div class="hs-lab"><span class="hs-full">第 '+(i+1)+' 區 · 剩 '+st.left+' 片</span><span class="hs-short">'+(i+1)+'區·剩'+st.left+'</span></div></button>';
  }).join("")+'</div>';
- var board='<div class="main-board">'+scenery+route+cells+hutStacks+'</div>';
+ var board='<div class="main-board">'+scenery+route+cells+hutStacks+pawnLayer+'</div>';
  /* 森林標記圍外圍：上 0-3、右 4-6、下 7-10、左 11-13（照照片 4/3/4/3） */
  function tileHtml(t,i){
   if(t.up){var lab=tileLabel(t);return '<button class="tile up" aria-label="森林標記 '+(i+1)+' 已翻開 '+lab.text+'，點看效果" onclick="uiInfo(\'tile\','+i+')"><span class="ti">'+lab.icon+'</span><span class="tl">'+lab.text+'</span><span class="tn">森林 '+(i+1)+'</span></button>';}
