@@ -440,6 +440,10 @@ button.res-hidden{font-family:inherit;font-size:13px;cursor:pointer;white-space:
  .camp>.res-big:last-child{display:none}
  .chat,.my-note,.log{margin-top:8px}
 }
+.full-rules-bottom{width:100%;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;word-break:normal}
+.full-rules-bottom summary{cursor:pointer;font-weight:900;font-size:18px;min-height:44px;display:flex;align-items:center}
+.full-rules-bottom table{max-width:100%}
+@media(max-width:640px){.full-rules-bottom{padding:14px}.full-rules-bottom summary{font-size:17px}}
 </style>
 </head>
 <body>
@@ -1686,13 +1690,10 @@ function rulesBodyHtml(){
  +'<p>切到其他分頁或 App 處理事情不會被踢出、也不會顯示斷線，回來會直接同步最新畫面。房主離線或離開時，由最早加入的在線真人自動接手房主，其他人不用重新加入、遊戲繼續。下一局開始時上一場的標記與選擇會全部清除。</p>';
 }
 function rulesHtml(){
- return '<div class="card rules"><h2>遊戲規則</h2>'+rulesBodyHtml()+'</div>';
+ return '<details class="card rules full-rules-bottom"><summary>📖 完整規則（點開／收合）</summary>'+rulesBodyHtml()+'</details>';
 }
 function gameRulesHtml(){
- return '<div class="card rules"><button class="rules-toggle" onclick="uiToggleRules()" aria-expanded="'+(C.rulesOpen?"true":"false")+'">'
- +'<span>📖 完整規則</span><span class="rt-arrow">'+(C.rulesOpen?"收合 ▲":"展開 ▼")+'</span></button>'
- +(C.rulesOpen?rulesBodyHtml():'<p class="note">點「展開」看目標、設置、回合流程、停留格行動、蓋小屋與勝利條件。</p>')
- +'</div>';
+ return '<details class="card rules full-rules-bottom"'+(C.rulesOpen?' open':'')+' ontoggle="C.rulesOpen=this.open"><summary>📖 完整規則（點開／收合）</summary>'+rulesBodyHtml()+'</details>';
 }
 function renderHome(){
  var h=C.home;
