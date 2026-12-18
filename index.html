@@ -366,6 +366,80 @@ button.res-hidden{font-family:inherit;font-size:13px;cursor:pointer;white-space:
  .seat .nm{font-size:16px}
  .seg button{min-width:52px}
 }
+/* 手機直式 BGA 式：頂部薄玩家列、薄提示、中央版圖最大寬、底部行動/資源小藥丸、聊天筆記在下方；沒有左欄 */
+@media(max-width:640px) and (orientation:portrait){
+ .wrap{padding-left:6px;padding-right:6px;padding-top:6px}
+ .top-actions{margin-bottom:4px}
+ .topbar{margin-bottom:5px}
+ .round-badge{display:flex;align-items:center;gap:4px;padding:3px 8px}
+ .round-badge .r1{font-size:10px}
+ .round-badge .r2{font-size:15px}
+ .phase-bar{padding:4px 9px;gap:7px}
+ .phase-bar .ph{font-size:14px}
+ .phase-bar .ds{font-size:10.5px;line-height:1.4}
+ .last-action{font-size:11px;padding:4px 8px;margin-bottom:5px;border-radius:11px}
+ .last-action .la-label{font-size:10px;padding:0 7px}
+ .game-grid{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+ .players{flex-direction:row;gap:5px;width:100%}
+ .board-card,.actions{width:100%}
+ .prow{flex:1 1 0;min-width:0;padding:4px 3px;border-radius:11px;text-align:center;background:var(--panel);border:2px solid var(--line)}
+ .prow.turn{background:var(--turnBg);border-color:var(--gold)}
+ .prow .top{justify-content:center;gap:4px;flex-wrap:nowrap}
+ .prow .avatar{width:20px!important;height:20px!important;font-size:11px!important}
+ .score-pill{font-size:10.5px;padding:2px 6px}
+ .prow .nm{font-size:10px;margin:2px 0 0;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .prow .nm .nm-suf{display:none}
+ .space.kind-trade .sp-nm{font-size:9.5px}
+ .tile.up .tl{font-size:8px;white-space:nowrap}
+ .prow .sub{margin:1px 0 0;font-size:9.5px;line-height:1.4}
+ .prow .sub button.res-mini,.prow .sub button.res-hidden,.prow .sub .info-chip,.prow .sub .pstat{display:none}
+ .prow .sub .info-chip.dog-chip{display:inline-flex;font-size:9.5px;padding:0 6px;margin:0}
+ .board-card{padding:5px;border-radius:13px}
+ .board-head{margin-bottom:4px}
+ .board-head .bt{font-size:11.5px;white-space:nowrap}
+ .board-head .pill{display:inline-block;font-size:10px;padding:1px 7px}
+ .msg{font-size:11px;padding:4px 8px;margin-bottom:4px;border-radius:10px}
+ .table-scene{--ftile:40px;--fcol:27px;padding:3px}
+ .space{width:18%}
+ .pawns{width:18%}
+ .space .sp-ico{font-size:16px;line-height:1.05}
+ .space.kind-trade .sp-ico{font-size:13px}
+ .space .sp-nm{font-size:10px}
+ .space .sp-sub{display:block;font-size:8.5px}
+ .trade-stock{display:block;font-size:7px;line-height:1.2}
+ .pile{font-size:9px;padding:0 5px;top:-8%;right:-6%}
+ .pile.left{left:-6%}
+ .pawn{width:29%;font-size:9px;border-width:2px;margin-bottom:3.5%}
+ .pawns.n2 .pawn{width:26%}
+ .pawns.n3 .pawn{width:24.5%}
+ .pawns.n4 .pawn{width:23%;font-size:9px}
+ .scenery{font-size:14px}
+ .hut-stacks{width:40%;bottom:2.5%}
+ .hut-stack{height:42px}
+ .hut-stack .hs-ico{font-size:13px;line-height:1.05}
+ .hut-stack .hs-cost{font-size:11px;letter-spacing:0}
+ .hut-stack .hs-lab{font-size:8px}
+ .tile .ti{font-size:16px}.tile .tl{font-size:8.5px}.tile .tn{font-size:7.5px}
+ .forest-title{display:none}
+ .actions{flex-direction:row;flex-wrap:wrap;gap:6px}
+ .actions .act-btn{flex:1 1 40%;min-width:0;min-height:42px;font-size:13px;padding:6px 10px;gap:6px;border-radius:999px;justify-content:center;text-align:center}
+ .act-btn small{display:none}
+ .act-btn.main{font-size:13.5px}
+ .act-ico{width:22px;height:22px;font-size:12px;border-radius:7px}
+ .act-panel{flex:1 1 100%;padding:8px 10px;border-radius:13px}
+ .act-panel .ap-t{font-size:13px;margin-bottom:4px}
+ .act-panel .note{font-size:11px;line-height:1.5}
+ .chip{min-height:36px;padding:4px 8px;font-size:12px}
+ .bottom-area{margin-top:6px;padding:8px;border-radius:14px}
+ .bottom-head{font-size:11.5px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .camp{gap:5px}
+ .res-big{flex:1 1 12%;min-height:56px;padding:5px 1px;border-radius:12px}
+ .res-big .ri{font-size:21px;line-height:1.1}
+ .res-big .rn{font-size:10px;white-space:nowrap}
+ .res-big .rc{font-size:13px;padding:0 7px;white-space:nowrap;margin-top:2px}
+ .camp>.res-big:last-child{display:none}
+ .chat,.my-note,.log{margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -1735,9 +1809,9 @@ function renderGame(){
   return '<div class="prow'+(v.turn===i&&v.phase!=="gameEnd"?" turn":"")+(i===v.me?" me":"")+'"><div class="top">'
   +'<div class="avatar" style="background:'+SEAT_COLORS[i]+';width:42px;height:42px;font-size:18px">'+esc(p.name.slice(0,1))+'</div>'
   +'<div class="score-pill">🛖 '+p.huts+' <small>|</small> 🎒 '+total+'</div></div>'
-  +'<div class="nm">'+esc(p.name)+(i===v.me?"（你）":"")+(p.isHost?" · 房主":"")+'</div>'
+  +'<div class="nm">'+esc(p.name)+'<span class="nm-suf">'+(i===v.me?"（你）":"")+(p.isHost?" · 房主":"")+'</span></div>'
   +'<div class="sub">'+resLine
-  +'<button class="info-chip" onclick="uiInfo(\'dog\')">🐶×'+p.dogs+'</button>'
+  +'<button class="info-chip dog-chip" onclick="uiInfo(\'dog\')">🐶×'+p.dogs+'</button>'
   +'<button class="info-chip" onclick="uiInfo(\'space\','+p.pos+')">在「'+SPACES[p.pos].name+'」</button>'
   +'<span class="pstat">'+(p.isBot?"機器人":p.connected?"已連線":"暫時離線（機器人接手）")+'</span></div></div>';
  }).join("");
