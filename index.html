@@ -1093,12 +1093,34 @@ function uiCreate(){
  C.busy=true;C.error="";render();
  tryHost(name,makeCode(),0);
 }
+var joinTries=0;
+function hostPeerRecover(peer,code,name,peerId){
+ /* 切換 App／背景時連線伺服器連線會被系統切斷，房間畫面還在但朋友找不到房間：持續重連直到重新登記同一房間碼 */
+ if(!peer||peer._recovering)return;peer._recovering=true;
+ var tries=0;
+ (function again(){
+  if(!C.isHost||!H||H.code!==code||C.peer!==peer){peer._recovering=false;return;}
+  if(peer.open&&!peer.disconnected){peer._recovering=false;return;}
+  if(peer.destroyed){peer._recovering=false;reopenHostPeer(code,name,peerId);return;}
+  try{peer.reconnect();}catch(e){}
+  if(++tries<60)setTimeout(again,3000);else peer._recovering=false;
+ })();
+}
+function reopenHostPeer(code,name,peerId){
+ openHostPeer(peerId||(PEER_PREFIX+code.toLowerCase()),function(){
+  if(H&&H.code===code&&C.isHost){/* 重新登記成功，保留原房間 */
+   if(H.started&&H.G)broadcastAll();else{broadcastRoom();checkReady();render();}}
+ },function(){
+  /* 舊登記還沒釋放，等一下用同一房間碼（同一個 peer id）重試，保留房間狀態 */
+  setTimeout(function(){if(C.isHost&&H&&H.code===code)reopenHostPeer(code,name,peerId);},3000);});}
 function openHostPeer(id,onOpen,onUnavailable){
- var peer=new Peer(id);C.peer=peer;var opened=false;
+ var peer=new Peer(id,{pingInterval:3000});C.peer=peer;var opened=false;
  peer.on("open",function(){if(C.peer!==peer)return;opened=true;onOpen(peer);});
  peer.on("connection",function(conn){attachHostConn(conn);});
  peer.on("disconnected",function(){
-  if(C.peer===peer&&!C.explicitLeave){try{peer.reconnect();}catch(e){}}
+  if(C.peer!==peer||C.explicitLeave)return;
+  if(C.isHost&&H)hostPeerRecover(peer,H.code,C.name,id);
+  else if(!peer.destroyed){try{peer.reconnect();}catch(e){}}
  });
  peer.on("error",function(err){
   if(C.peer!==peer||opened)return;
@@ -1210,7 +1232,7 @@ function storeSnapshot(msg){
 function connectGuestTarget(targetId,joinMsg,onFail){
  var old=C.peer;C.peer=null;C.conn=null;
  if(old){try{old.destroy();}catch(e){}}
- var peer=new Peer();C.peer=peer;
+ var peer=new Peer(undefined,{pingInterval:3000});C.peer=peer;
  var failed=false,opened=false;
  function fail(){if(failed)return;failed=true;if(onFail)onFail();}
  C.pendingFail=fail;
@@ -1388,21 +1410,21 @@ function uiJoin(){
  cleanupPeer();clearAllGrace();stopRecovery();
  C.explicitLeave=false;C.everJoined=false;C.snapshot=null;C.snapVer=-1;C.hostLeaving=false;
  C.chat=[];C.chatDraft="";C.chatRendered=0;
- C.busy=true;C.joining=true;C.error="";C.code=code;C.joinCode=code;render();
- var timer=setTimeout(function(){
-  if(C.joining&&!C.everJoined){
+ C.busy=true;C.joining=true;C.error="";C.code=code;C.joinCode=code;joinTries=0;render();
+ (function attemptJoin(){
+  var timer=setTimeout(function(){
+   if(C.joining&&!C.everJoined)failJoin();
+  },9000);
+  function failJoin(){
+   clearTimeout(timer);
+   if(!C.joining||C.everJoined)return;
+   if(joinTries<5){/* 房主可能剛切回前景還沒重新登記：自動重試幾次才顯示找不到房間 */
+    joinTries++;setTimeout(function(){if(C.joining&&!C.everJoined)attemptJoin();},2500);return;}
    C.joining=false;C.busy=false;
    C.error="找不到這個房間，請確認房間碼是否正確，房主的頁面也要保持開啟。";
-   cleanupPeer();render();
-  }
- },9000);
- connectGuestTarget(PEER_PREFIX+code.toLowerCase(),{t:"join",name:name,uid:null},function(){
-  if(!C.joining||C.everJoined)return;
-  clearTimeout(timer);
-  C.joining=false;C.busy=false;
-  C.error="找不到這個房間，請確認房間碼是否正確，房主的頁面也要保持開啟。";
-  cleanupPeer();render();
- });
+   cleanupPeer();render();}
+  connectGuestTarget(PEER_PREFIX+code.toLowerCase(),{t:"join",name:name,uid:null},failJoin);
+ })();
 }
 function uiSolo(){
  if(C.busy)return; /* 建房／加入連線中不可同時開快速單人 */
@@ -1566,23 +1588,29 @@ function uiConfirmLeave(){
 /* ===== 背景/回前景：不顯示斷線、回來直接同步最新狀態 ===== */
 function onForeground(){
  if(C.screen==="home")return;
- if(C.peer&&C.peer.disconnected&&!C.explicitLeave){try{C.peer.reconnect();}catch(e){}}
+ if(C.isHost&&H&&C.peer&&(C.peer.disconnected||C.peer.destroyed))
+  hostPeerRecover(C.peer,H.code,C.name,C.peer.id);
+ else if(C.peer&&C.peer.disconnected&&!C.explicitLeave){try{C.peer.reconnect();}catch(e){}}
  if(C.isHost&&H){
   countdownTick();
   if(H.started&&H.G){broadcastAll();scheduleBot();}
   else{broadcastRoom();checkReady();render();}
  }else if(C.everJoined){
-  if(C.conn&&C.conn.open){try{C.conn.send({t:"sync"});}catch(e){}}
+  if(C.recovery.active){clearTimeout(C.recovery.timer);attemptRecovery();}
+  else if(C.conn&&C.conn.open){try{C.conn.send({t:"sync"});}catch(e){startRecovery(true);}}
   else startRecovery(true);
  }
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden)onForeground();});
 window.addEventListener("online",onForeground);
 window.addEventListener("focus",onForeground);
+window.addEventListener("pageshow",onForeground);
 /* 心跳只確認連線、不因背景節流踢人：沒有回應也不標斷線 */
 setInterval(function(){
  if(C.screen==="home"||C.explicitLeave)return;
  if(C.isHost){
+  if(H&&!C.solo&&C.peer&&(C.peer.disconnected||C.peer.destroyed))
+   hostPeerRecover(C.peer,H.code,C.name,C.peer.id);
   Object.keys(conns).forEach(function(k){try{conns[k].send({t:"ping"});}catch(e){}});
  }else if(C.conn&&C.conn.open){
   try{C.conn.send({t:"ping"});}catch(e){}
