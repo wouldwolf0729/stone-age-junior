@@ -1093,7 +1093,7 @@ function uiCreate(){
  C.busy=true;C.error="";render();
  tryHost(name,makeCode(),0);
 }
-var joinTries=0;
+var joinTries=0,joinGen=0,joinRetryTimer=null;
 function hostPeerRecover(peer,code,name,peerId){
  /* 切換 App／背景時連線伺服器連線會被系統切斷，房間畫面還在但朋友找不到房間：持續重連直到重新登記同一房間碼 */
  if(!peer||peer._recovering)return;peer._recovering=true;
@@ -1151,15 +1151,20 @@ function hostOnData(conn,d){
  if(!H||!d)return;
  if(d.t==="join"){
   var name=String(d.name||"").trim().slice(0,12)||"玩家";
+  if(H.kickedNames&&H.kickedNames.indexOf(name)>=0){
+   try{conn.send({t:"reject",msg:"你已被房主移出這個房間。"});}catch(e){}return;}
   var found=-1;
   H.seats.forEach(function(s,i){
-   if(found>=0||!s||s.isBot)return;
+   if(found>=0||!s||s.isBot||i===H.hostSeat)return;
+   /* 同裝置同名字：舊連線看起來還開著也直接接回原座位，立即繼續本局 */
    if(d.uid&&s.uid===d.uid)found=i;
-   else if(s.name===name&&(!s.connected||s.away||d.rejoin))found=i;
+   else if(s.name===name)found=i;
   });
   if(found>=0){
    var s=H.seats[found];
    clearGrace(s.uid);
+   if(s.peerId&&s.peerId!==conn.peer&&conns[s.peerId]){var oc=conns[s.peerId];delete conns[s.peerId];
+    try{oc.close();}catch(e){}}
    s.connected=true;s.away=false;s.peerId=conn.peer;s.control="human";s.lastSeen=Date.now();
    conns[conn.peer]=conn;
    try{conn.send({t:"joined",seat:found,code:H.code,uid:s.uid,hostSeat:H.hostSeat,epoch:H.epoch,snapshot:snapshotMsg()});
@@ -1277,9 +1282,10 @@ function guestOnData(conn,d){
   render();
   if(wasRecovery)showToast("已重新連線，遊戲繼續");
  }
+ else if(d.t==="kicked"){joinGen++;leaveToHome("你已被房主移出這個房間。");}
  else if(d.t==="reject"){
   if(C.recovery.active){if(C.pendingFail)C.pendingFail();}
-  else{C.joining=false;C.busy=false;C.error=d.msg;cleanupPeer();render();}
+  else{joinGen++;C.joining=false;C.busy=false;C.error=d.msg;cleanupPeer();render();}
  }
  else if(d.t==="room"){
   C.room=d.room;if(typeof d.seat==="number")C.mySeat=d.seat;
@@ -1410,22 +1416,40 @@ function uiJoin(){
  cleanupPeer();clearAllGrace();stopRecovery();
  C.explicitLeave=false;C.everJoined=false;C.snapshot=null;C.snapVer=-1;C.hostLeaving=false;
  C.chat=[];C.chatDraft="";C.chatRendered=0;
- C.busy=true;C.joining=true;C.error="";C.code=code;C.joinCode=code;joinTries=0;render();
+ C.busy=true;C.joining=true;C.error="";C.code=code;C.joinCode=code;joinTries=0;
+ var gen=++joinGen;clearTimeout(joinRetryTimer);render();
  (function attemptJoin(){
-  var timer=setTimeout(function(){
-   if(C.joining&&!C.everJoined)failJoin();
-  },9000);
+  if(gen!==joinGen||!C.joining)return;
+  C.joinTryNo=joinTries+1;render();
+  var settled=false;
+  var timer=setTimeout(function(){failJoin();},7000);
   function failJoin(){
-   clearTimeout(timer);
+   if(settled||gen!==joinGen)return;settled=true;clearTimeout(timer);
    if(!C.joining||C.everJoined)return;
-   if(joinTries<5){/* 房主可能剛切回前景還沒重新登記：自動重試幾次才顯示找不到房間 */
-    joinTries++;setTimeout(function(){if(C.joining&&!C.everJoined)attemptJoin();},2500);return;}
+   if(joinTries<5){/* 房主可能剛切回前景還沒重新登記：自動重試幾次才顯示找不到房間（單條重試） */
+    joinTries++;clearTimeout(joinRetryTimer);
+    joinRetryTimer=setTimeout(function(){if(gen===joinGen&&C.joining&&!C.everJoined)attemptJoin();},1500);return;}
    C.joining=false;C.busy=false;
    C.error="找不到這個房間，請確認房間碼是否正確，房主的頁面也要保持開啟。";
    cleanupPeer();render();}
   connectGuestTarget(PEER_PREFIX+code.toLowerCase(),{t:"join",name:name,uid:null},failJoin);
  })();
 }
+function cancelJoin(){
+ if(!C.joining)return;
+ joinGen++;clearTimeout(joinRetryTimer);C.joining=false;C.busy=false;cleanupPeer();
+ C.error="已取消加入。";render();}
+function uiKick(i){
+ if(!C.isHost||!H||H.started||C.solo)return;
+ var s=H.seats[i];if(!s||s.isBot||i===H.hostSeat)return;
+ if(!confirm("確定要把「"+s.name+"」移出房間嗎？"))return;
+ if(!H.kickedNames)H.kickedNames=[];
+ if(H.kickedNames.indexOf(s.name)<0)H.kickedNames.push(s.name);
+ var c=s.peerId?conns[s.peerId]:null;
+ if(c){try{c.send({t:"kicked"});}catch(e){}delete conns[s.peerId];
+  setTimeout(function(){try{c.close();}catch(e){}},300);}
+ clearGrace(s.uid);
+ H.seats[i]=null;stopCountdown();broadcastRoom();checkReady();render();}
 function uiSolo(){
  if(C.busy)return; /* 建房／加入連線中不可同時開快速單人 */
  var name=myName();
@@ -1740,7 +1764,8 @@ function renderHome(){
  +'<p class="note">朋友用房間碼或邀請連結加入，空位可由機器人補位。房主離線會由最早加入的玩家自動接手，遊戲不會中斷。</p></div>'
  +'<div class="card"><h2>加入房間／快速單人</h2>'
  +'<label class="f">房間碼</label><input class="txt" id="codeInput" maxlength="8" placeholder="輸入房間碼" style="text-transform:uppercase" oninput="C.joinCode=this.value" value="'+esc(C.joinCode)+'">'
- +'<button class="btn alt" onclick="uiJoin()" '+(C.busy?"disabled":"")+'>加入房間</button>'
+ +'<button class="btn alt" onclick="uiJoin()" '+(C.busy?"disabled":"")+'>'+(C.joining?("加入中…（第 "+(C.joinTryNo||1)+"／6 次嘗試）"):"加入房間")+'</button>'
+ +(C.joining?'<button class="btn ghost" onclick="cancelJoin()">取消加入</button>':"")
  +'<button class="btn gold" onclick="uiSolo()" '+(C.busy?"disabled":"")+'>快速單人測試（機器人補滿）</button>'
  +'<p class="note">快速單人會用左邊選的人數、難度與機器人速度立刻開打。切到背景不會被踢出，回來直接同步；離線太久才由機器人暫時接手座位，用同名重加入可回座。</p></div>'
  +'</div>'+rulesHtml();
@@ -1753,7 +1778,8 @@ function renderRoom(){
   return '<div class="seat"><div class="avatar" style="background:'+SEAT_COLORS[i]+'">'+esc(s.name.slice(0,1))+'</div>'
   +'<div><div class="nm">'+esc(s.name)+(i===C.mySeat?"（你）":"")+(s.isHost?" · 房主":"")+'</div>'
   +'<div class="st">'+(s.empty?"開始時由機器人補位":s.connected?"已連線":"暫時離線")+'</div></div>'
-  +'<span style="margin-left:auto" class="pill '+(s.ready?"ok":"warn")+'">'+(s.ready?"已準備":"未準備")+'</span></div>';
+  +'<span style="margin-left:auto" class="pill '+(s.ready?"ok":"warn")+'">'+(s.ready?"已準備":"未準備")+'</span>'
+  +(C.isHost&&!C.solo&&!s.isBot&&!s.empty&&i!==C.mySeat?'<button type="button" onclick="uiKick('+i+')" style="flex:none;background:#b3261e;color:#fff;border:0;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer">踢出</button>':"")+'</div>';
  }).join("");
  var hostCtl="";
  if(C.isHost){
@@ -2042,7 +2068,7 @@ function render(){
   var ne=document.getElementById(fid);
   if(ne){
    if(fval!=null&&ne.value!==fval)ne.value=fval;
-   ne.focus();
+   try{ne.focus({preventScroll:true});}catch(e){ne.focus();}
    try{if(ss!=null)ne.setSelectionRange(ss,se);}catch(e){}
   }
  }
